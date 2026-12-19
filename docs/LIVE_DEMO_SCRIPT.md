@@ -34,5 +34,5 @@
 ### `2:15 – 2:45` · Live `mcp-grafana` Verification
 - Mention/show verified official `mcp/grafana:latest` output (`65` tools, `5/5` live calls OK: dashboard discovery, datasources, alert rules, Prometheus active series, Loki `SILENT_SETTLEMENT_MISMATCH` lookup — zero committed secrets).
 
-### `2:45 – 3:00` · Honest Engineering Trade-offs
-- *"We also ran an independent read-only audit after finishing: we proactively disclose that pre-sampling exemplars on dropped routine `200` traces can `404` (`15%`/`65%` hit rate), `fintech_payment_volume_inr_total` currently counts failed `status="error"` attempts (`₹68k`) alongside `status="ok"`, and `process_resident_memory_bytes` shows Go RSS rather than Alloy's `175/256 MiB` cgroup usage. Everything is documented in `docs/BUG_FIX_REPORT.md` and `docs/REMAINING_ISSUES.md`."*
+### `2:45 – 3:00` · Honest Final Results & Trade-offs
+- *"Final whole-stack benchmark (including `574` pre-sampling `spanmetrics` series): combined `fintech_*` + `spanmetrics` is **`659` series (`-91.45%` vs `7,706`)**, live sample rate **`-75.35%`**, Loki bytes **`-76.47%`**, Tempo spans/s **`-89.37%`**, **`0` PII in both stdout and Loki**, **`14/14` tests passing**, and **`4/4` alerts firing** on replay. We also honestly note `BUG-11`: pre-sampling routine `200` exemplars can `404` (`13.3%`/`60%`), mitigated with direct retained-trace Tempo drill-downs in Row 9."*

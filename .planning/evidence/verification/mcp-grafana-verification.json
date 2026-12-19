@@ -27,7 +27,7 @@
   },
   "call_5": {
     "isError": false,
-    "preview": "[{\"uid\":\"\",\"title\":\"KuberPay Payment 5xx Error Rate \\u003e 5%\",\"state\":\"normal\",\"health\":\"ok\",\"rule_group\":\"kuberpay_incident_safe_alerts\",\"for\":\"10s\",\"last_evaluation\":\"2026-12-19T09:04:50Z\",\"labels\":{\"service\":\"payment-gateway\",\"severity\":\"critical\",\"signal\":\"errors\",\"team\":\"payments-sre\"},\"annotations\":{\"description\":\"Inspect Loki logs for payme"
+    "preview": "[{\"uid\":\"\",\"title\":\"KuberPay Payment 5xx Error Rate \\u003e 5%\",\"state\":\"normal\",\"health\":\"ok\",\"rule_group\":\"kuberpay_incident_safe_alerts\",\"for\":\"10s\",\"last_evaluation\":\"2026-12-19T09:28:20Z\",\"labels\":{\"service\":\"payment-gateway\",\"severity\":\"critical\",\"signal\":\"errors\",\"team\":\"payments-sre\"},\"annotations\":{\"description\":\"Inspect Loki logs for payme"
   },
   "call_3": {
     "isError": false,
@@ -35,10 +35,10 @@
   },
   "call_7": {
     "isError": false,
-    "preview": "{\"data\":[{\"timestamp\":\"\\\"1797670852618918400\\\"\",\"line\":\"{\\\"body\\\":\\\"SILENT_SETTLEMENT_MISMATCH tx_id=tx_77674aa63ed4 charged_inr=726.23 settled_inr=72.62 status=200\\\",\\\"traceid\\\":\\\"6a7ebb14d4d7cce0e60b2b44563a5673\\\",\\\"spanid\\\":\\\"3bb0ff74c4f31b73\\\",\\\"severity\\\":\\\"ERROR\\\",\\\"flags\\\":1,\\\"attributes\\\":{\\\"code.filepath\\\":\\\"/app/services/payment_gateway/a"
+    "preview": "{\"data\":[{\"timestamp\":\"\\\"1797672455654958080\\\"\",\"line\":\"{\\\"body\\\":\\\"SILENT_SETTLEMENT_MISMATCH tx_id=tx_1c7f5baba06c charged_inr=87.71 settled_inr=8.77 status=200\\\",\\\"traceid\\\":\\\"8abd6094ed47265aecfe8f91fd2a0f41\\\",\\\"spanid\\\":\\\"d0633c1bd279e4f2\\\",\\\"severity\\\":\\\"ERROR\\\",\\\"flags\\\":1,\\\"attributes\\\":{\\\"code.filepath\\\":\\\"/app/services/payment_gateway/app"
   },
   "call_6": {
     "isError": false,
-    "preview": "{\"data\":[{\"metric\":{},\"value\":[1797671101.037,\"135\"]}]}"
+    "preview": "{\"data\":[{\"metric\":{},\"value\":[1797672510.307,\"153\"]}]}"
   }
 }

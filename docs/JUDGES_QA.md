@@ -33,7 +33,7 @@ We compared two identical 5-minute normal windows (`2,922,635` B → `691,499` B
 Regex LogQL counts over 5m returned **`0`** raw emails (both `email=` and bare regex), **`0`** `card_last4=[0-9]{4}`, and **`0`** `user_id=usr_*` (`362 → 0`, `362 → 0`, `1,086 → 0`). During `fraud_timeout`, all `4/4` `ERROR` lines contained `user_id=[REDACTED_USER]`.
 
 **11. Where does PII still exist?**  
-Honest caveat: container stdout (`docker logs`) still receives raw Python log lines before Alloy redacts them for Loki. Source-level scrubbing is listed in `docs/REMAINING_ISSUES.md`.
+Nowhere in Python logger stdout OR Loki! Phase 8 added `_PiiSanitizeFilter` at source in `services/common/telemetry.py` on both `StreamHandler` and OTel `LoggingHandler`, verified live post-fault-replay (`0` raw emails, `0` `card_last4`, `0` raw `user_id` across all 3 containers' stdout and Loki; `8` `user_id=[REDACTED_USER]` on `fraud-check`). Alloy redaction stays on as defense-in-depth.
 
 **12. Why did you use an OTTL `transform` processor in Phase 4?**  
 Live Tempo inspection revealed `fintech.amount_inr` is exported as an OTel `doubleValue` (float). Alloy's `tail_sampling` `numeric_attribute` policy evaluates **integers only**, so it would silently drop high-value INR payments! Our OTTL statement sets boolean `fintech.high_value = true` when `amount_inr >= 5000.0`, guaranteeing **`32/32` (`100%`)** retention.
@@ -42,19 +42,19 @@ Live Tempo inspection revealed `fintech.amount_inr` is exported as an OTel `doub
 So RED metrics (request rate, error rate, latency histograms) stay **exact** even when 92% of healthy routine traces are discarded. Verified live on `POST /pay`: `spanmetrics` RPS **`1.2035`** vs app **`1.2069`**, P95 **`97.96 ms`** vs **`97.82 ms`**.
 
 **14. Do ALL exemplars link to retained Tempo traces?**  
-**No — great catch from our independent audit!** Because `spanmetrics` runs *before* `tail_sampling`, exemplars attached to routine `200` payments can point to dropped traces: live check of 20 recent exemplars found **`3/20` (`15%`)** on `calls_total` and **`13/20` (`65%`)** on `duration_milliseconds_bucket` return HTTP `200` in Tempo. Error, slow, high-value, and mismatch traces are retained `100%`.
+**No — disclosed honestly (`BUG-11`).** Because `spanmetrics` runs *before* `tail_sampling`, exemplars on routine `200` payments can point to dropped traces: live check of 30 recent exemplars found **`4/30` (`13.3%`)** on `calls_total` and **`18/30` (`60.0%`)** on `duration_milliseconds_bucket` return HTTP `200` in Tempo. Error, slow, high-value, and mismatch traces are retained `100%`, and Row 9 includes direct retained-trace TraceQL drill-down links.
 
-**15. How did you handle `fraud_timeout` `502` / `503` traces missing `error=true`?**  
-`payment-gateway` raises `502` (`fraud_timeout`) and `503` (`ledger`) without calling `span.set_attribute("error", True)`. Our `tail_sampling` checks `status_code=ERROR`, `error=true`, **AND** `http.status_code` `500–599` — capturing **`40/40` (`100%`)** of `5xx` traces (including all `13` `502` traces lacking `error=true`).
+**15. How did you handle `fraud_timeout` `502` / `503` / `504` span error status?**  
+Phase 8 added `mark_span_error(span, status_code, description)` in `services/common/telemetry.py` setting `error=True`, `http.status_code`, `http.response.status_code`, and OTel `StatusCode.ERROR` on `payment-gateway` (`502`/`503`/`504`) and `fraud-check` (`504`). Verified live in Tempo: `8` `502`, `16` `503`, and `8` `504` error traces all had inner span `STATUS_CODE_ERROR`.
 
 **16. How do you detect an HTTP `200` silent settlement mismatch?**  
 Three layers: (1) alert `kuberpay_silent_settlement_mismatch` on `sum(increase(fintech_silent_settlement_mismatch_total[2m])) or vector(0)` (`noDataState: OK`, `for: 0s`); (2) `tail_sampling` retaining `fintech.silent_mismatch=true` / `fintech.ledger_mismatch=true` (`42/42 = 100%`); (3) `SILENT_SETTLEMENT_MISMATCH` logs searchable in Loki with `traceid`.
 
-**17. Why does `fintech_payment_volume_inr_total` include failed payments?**  
-Honest unfixed bug in the starter kit (`BUG-12`): `payment_gateway/app.py` calls `record_high_cardinality_metric` inside `finally:` regardless of status, so `status="error"` holds **`₹68,078.70`** (vs `status="ok"` **`₹5,916,929.55`**). Our alert intentionally uses `status="error"` to catch high-value failures, while Row 7 of the dashboard needs a `status="ok"` filter in a follow-up fix.
+**17. Why does `fintech_payment_volume_inr_total` include failed payments — didn't you fix that?**  
+Yes (`BUG-12`)! We kept `fintech_payment_volume_inr_total` as **attempted charged INR** (`status="ok"` vs `status="error"` so our High-Value Failure alert still works), added **`fintech_settled_volume_inr_total{settlement_status="matched|mismatch"}`** incremented strictly on committed HTTP `200` with actual `settled_amount`, and split Row 7 into 3 separate panels (*Successful Charged*, *Actual Settled*, *Failed Attempted*). Verified live: `₹44,455.93 + 10×₹2,282.01 = ₹67,276.03` vs `charged_ok = ₹67,276.00`!
 
-**18. Why does the `P95 > 800ms` alert rely on interpolation?**  
-The starter app's histogram buckets are `(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0)` — no `0.8` bucket. It interpolates between `0.5s` and `1.0s` (still accurately fires during `slow_settlement`'s `1.0–2.2s` delay). Meanwhile `spanmetrics` *does* include an explicit `800ms` bucket.
+**18. Is the `P95 > 800ms` alert exact now?**  
+We added an explicit `0.8` bucket to `fintech_request_duration_seconds` (`BUG-15`) and a Row 7 panel counting exact `> 800ms` requests (`0` normal, `17` during replay). Note honestly: `histogram_quantile(0.95, ...)` is still a bucket-interpolated estimate, not an exact percentile.
 
 **19. Why were the 4 legacy alerts noisy, and how did you verify removal?**  
 `noisy_latency_flap_1` (P95 > `20ms`) and `noisy_latency_flap_2_dup` (P90 > `15ms`) fired constantly on normal `~97ms` traffic; `noisy_series_warning` fired continuously above `200` series; `noisy_traffic_present` paged on any traffic `> 0`. We removed all 4 using Grafana `deleteRules` so stale DB rows were purged, verified `0/4` firing in normal mode, and verified `4/4` new actionable rules fired during fault replay.
@@ -65,8 +65,8 @@ The starter app's histogram buckets are `(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0
 **21. How did you verify `mcp-grafana` without committing secrets?**  
 We ran the official `mcp/grafana:latest` Docker image over `stdio` attached to `grafana_default`, passing credentials via environment variables only. All `5/5` tool calls succeeded (`search_dashboards`, `list_datasources`, `alerting_manage_rules`, `query_prometheus`, `query_loki_logs`), exposing `65` tools.
 
-**22. Why does Row 5 Alloy Memory plot `321 MiB` against a `256 MiB` budget?**  
-Honest dashboard caveat (`BUG-14`): `process_resident_memory_bytes` reports Go virtual/RSS pages (`~321 MiB`), whereas Docker's actual cgroup memory usage is **`175.2 MiB / 256 MiB` (`68.44%`)** — safely under limit with zero OOM restarts.
+**22. Why does Row 5 Alloy Memory plot `~321 MiB` against a `256 MiB` limit?**  
+Fixed (`BUG-14`): we removed the misleading `(budget: 256 MiB)` label and explicitly titled the panel **`Alloy Process Resident Memory (Go RSS — NOT Docker cgroup)`**. True Docker cgroup memory (`docker stats alloy`) is **`183.2 MiB / 256 MiB` (`71.55%`)** with zero OOM restarts.
 
 **23. Did you modify Samyak's frontend or the fault injector?**  
 Zero changes. `git diff --stat 33f78ae..HEAD -- services/frontend/` is completely empty, and all 4 `POST /admin/fault` modes remain intact.

@@ -24,17 +24,17 @@
 | BUG-02 | Redundant `*_created` counter/histogram gauge series doubling TSDB footprint | **FIXED AND VERIFIED** | `9d7a30d` |
 | BUG-03 | `service` / `exported_service` duplicate label collision on Alloy scrape | **FIXED AND VERIFIED** | `9d7a30d` |
 | BUG-04 | Missing `corridor` dimension on `fintech_http_requests_total` & `fintech_payment_volume_inr_total` + unvalidated label values | **FIXED AND VERIFIED** | `9d7a30d` |
-| BUG-05 | `DEBUG` heartbeat & `/health` probe log flood inflating Loki bytes (`75.6%` of lines) | **PARTIALLY FIXED** *(dropped before Loki; still printed to container stdout)* | `4063775` |
-| BUG-06 | Raw customer PII (`email=`, `card_last4=`, `user_id=`) leaked into Loki | **PARTIALLY FIXED** *(100% masked before Loki; still printed raw to stdout)* | `4063775` |
+| BUG-05 | `DEBUG` heartbeat & `/health` probe log flood inflating Loki bytes (`75.6%` of lines) | **FIXED AND VERIFIED** *(stdout `INFO+`, Alloy drops `DEBUG`/health before Loki; heartbeats kept active)* | `4063775`, Phase 8 |
+| BUG-06 | Raw customer PII (`email=`, `card_last4=`, `user_id=`) leaked into stdout & Loki | **FIXED AND VERIFIED** *(source `_PiiSanitizeFilter` + Alloy `stage.replace` defense-in-depth)* | `4063775`, Phase 8 |
 | BUG-07 | 100% unfiltered trace ingestion (`/health` + `/metrics` = `76.9%` of traces) & no pre-sampling RED metrics | **FIXED AND VERIFIED** *(see BUG-11 caveat on routine exemplars)* | `a6ef594` |
 | BUG-08 | Legacy noisy/duplicate/flapping Grafana alerts (`3/4` firing constantly on normal traffic) | **FIXED AND VERIFIED** | `32da0c8` |
 | BUG-09 | HTTP `200` `silent_mismatch` had zero alerting coverage | **FIXED AND VERIFIED** | `32da0c8` |
 | BUG-10 | OTel `fintech.amount_inr` is `doubleValue` (float), silently missed by integer-only `tail_sampling` `numeric_attribute` | **IMPLEMENTATION ISSUE DISCOVERED DURING DEVELOPMENT → FIXED AND VERIFIED** | `a6ef594` |
-| BUG-11 | Pre-sampling `spanmetrics` exemplars on dropped routine `200` traces return `404` in Tempo (`15%` calls / `65%` duration hit rate) | **UNFIXED** *(honest architectural trade-off)* | — |
-| BUG-12 | `fintech_payment_volume_inr_total` records **failed** payments (`status="error"`, `₹68,078.70` live) and charged (not settled) INR; Row 7 dashboard panel sums both | **UNFIXED** | — |
-| BUG-13 | Missing `error=True` / `StatusCode.ERROR` on `payment-gateway` (`502`/`503`) and `fraud-check` (`504`) spans | **PARTIALLY FIXED** *(mitigated in Alloy tail sampling; unfixed in Python)* | `a6ef594` |
-| BUG-14 | Dashboard Row 5 plots Go RSS (`321.58 MiB`) against `256 MiB` cgroup budget; Row 1 hides exact fault mode name; Row 10 compares `*_created`-inclusive baseline | **UNFIXED** | — |
-| BUG-15 | `fintech_request_duration_seconds` lacks an explicit `0.8s` bucket (P95 `> 800ms` interpolated between `0.5s` and `1.0s`) | **UNFIXED** | — |
+| BUG-11 | Pre-sampling `spanmetrics` exemplars on dropped routine `200` traces return `404` in Tempo (`13.3%` calls / `60.0%` duration hit rate) | **PARTIALLY FIXED** *(retained-trace TraceQL drill-downs added; routine exemplars still 404 by design)* | Phase 8 |
+| BUG-12 | `fintech_payment_volume_inr_total` conflated failed payments & charged vs settled INR; Row 7 summed both | **FIXED AND VERIFIED** *(added `fintech_settled_volume_inr_total`, split Row 7 into 3 panels)* | Phase 8 |
+| BUG-13 | Missing `error=True` / `StatusCode.ERROR` on `payment-gateway` (`502`/`503`) and `fraud-check` (`504`) spans | **FIXED AND VERIFIED** *(`mark_span_error` verified live in Tempo across `502`/`503`/`504`)* | Phase 8 |
+| BUG-14 | Dashboard Row 5 plotted Go RSS vs `256 MiB` cgroup budget; Row 1 hid fault mode name; Row 10 lacked `*_created` disclosure | **FIXED AND VERIFIED** | Phase 8 |
+| BUG-15 | `fintech_request_duration_seconds` lacked an explicit `0.8s` bucket | **FIXED AND VERIFIED** *(added `0.8` bucket + exact `>800ms` count panel)* | Phase 8 |
 | BUG-16 | Prometheus v3 `rate(prometheus_tsdb_head_samples_appended_total[5m])` returned 2 series until wrapped in `sum(...)` | **IMPLEMENTATION ISSUE DISCOVERED DURING DEVELOPMENT → FIXED AND VERIFIED** | `3a4b22b` |
 | FAULT-01..04 | `gateway_503`, `slow_settlement`, `silent_mismatch`, `fraud_timeout` (`POST /admin/fault`) | **INTENTIONAL FAULT INJECTION** *(preserved 100%)* | `33f78ae` |
 
