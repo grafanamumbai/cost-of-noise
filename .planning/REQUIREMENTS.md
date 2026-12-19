@@ -51,7 +51,7 @@ Requirements for hackathon v1 delivery. Each requirement maps to a roadmap phase
 
 ### KuberPay Website Frontend & Grafana Integration (Owner: Samyak)
 
-- [ ] **FEUI-01**: Implement KuberPay design system and responsive minimal fintech SaaS shell in `services/frontend/` matching `.planning/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`).
+- [ ] **FEUI-01**: Implement KuberPay design system and responsive minimal fintech SaaS shell in `services/frontend/` matching `.planning/research/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`).
   - *Acceptance Criteria:* All views use the documented palette and typography tokens, pass `npm run build` (`tsc -b && vite build`) with zero TypeScript errors, and serve cleanly via Nginx `:8080`.
 - [ ] **FEUI-02**: Build **Payments Interface** supporting invoice presets, corridor selection (`upi_collect`, `upi_qr`, `imps`, `card_3ds`), merchant tier, single & batch payment execution against `POST /api/pay`, and live clearing receipt.
   - *Acceptance Criteria:* User can submit single and 5-tx batch payments, copy `tx_id`, and view HTTP status, latency, and variance feedback in real time.

@@ -2,7 +2,7 @@
 
 ## Overview
 
-KuberPay transforms the over-instrumented Track 2 *Cost of Noise* starter repository into a cost-optimized, incident-safe fintech platform for **Observability Mumbai**. The roadmap separates **Sanshrey's** observability pipeline work (Phases 1–4 in `telemetry/`) from **Samyak's** minimal fintech SaaS frontend build (Phase 5 in `services/frontend/` and `.planning/DESIGN.md`) so both tracks can progress cleanly without merge conflicts, before converging on **Shared** Grafana website integration (Phase 6) and live `mcp-grafana` + fault replay verification (Phase 7).
+KuberPay transforms the over-instrumented Track 2 *Cost of Noise* starter repository into a cost-optimized, incident-safe fintech platform for **Observability Mumbai**. The roadmap separates **Sanshrey's** observability pipeline work (Phases 1–4 in `telemetry/`) from **Samyak's** minimal fintech SaaS frontend build (Phase 5 in `services/frontend/` and `.planning/research/DESIGN.md`) so both tracks can progress cleanly without merge conflicts, before converging on **Shared** Grafana website integration (Phase 6) and live `mcp-grafana` + fault replay verification (Phase 7).
 
 ## Phases
 
@@ -14,7 +14,7 @@ KuberPay transforms the over-instrumented Track 2 *Cost of Noise* starter reposi
 - [ ] **Phase 2: Log Filtering & PII Redaction** (Owner: Sanshrey) — Drop `DEBUG` heartbeats and `/health` log noise, redact customer PII, and preserve `WARN`/`ERROR` + `SILENT_SETTLEMENT_MISMATCH` correlation.
 - [ ] **Phase 3: Metric-First Pipeline & Tail-Based Trace Sampling** (Owner: Sanshrey) — Add `spanmetrics` before sampling, drop `/health` spans, and retain 100% of error, slow, high-value, and `silent_mismatch` traces.
 - [ ] **Phase 4: Alert Noise Cleanup, Symptom Alerts & Dashboards** (Owner: Sanshrey) — Silence flapping legacy alerts, add symptom-based Unified Alerting rules, and provision Cost-of-Noise & Fintech dashboards.
-- [ ] **Phase 5: KuberPay Minimal Fintech SaaS Frontend** (Owner: Samyak) — Build the complete KuberPay frontend (`Payments`, `Transactions`, `Fraud Detection`, `Settlements`) adhering to `.planning/DESIGN.md`.
+- [ ] **Phase 5: KuberPay Minimal Fintech SaaS Frontend** (Owner: Samyak) — Build the complete KuberPay frontend (`Payments`, `Transactions`, `Fraud Detection`, `Settlements`) adhering to `.planning/research/DESIGN.md`.
 - [ ] **Phase 6: Grafana Website Integration & Docker Coordination** (Owner: Samyak + Shared) — Integrate live Grafana dashboards into the KuberPay UI and coordinate Docker Compose embedding/provisioning settings.
 - [ ] **Phase 7: Grafana MCP & Live Fault Replay Verification** (Owner: Sanshrey + Shared) — Verify `mcp-grafana` live diagnostics, document Before vs. After savings, and pass live fault replay with zero blind spots.
 
@@ -79,12 +79,12 @@ Plans:
 
 ### Phase 5: KuberPay Minimal Fintech SaaS Frontend
 **Owner**: Samyak
-**Goal**: Deliver the complete KuberPay frontend (`Payments`, `Transactions`, `Fraud Detection`, `Settlements`) matching `.planning/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`).
+**Goal**: Deliver the complete KuberPay frontend (`Payments`, `Transactions`, `Fraud Detection`, `Settlements`) matching `.planning/research/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`).
 **Depends on**: Nothing (parallelizable with Phases 1–4; isolated to `services/frontend/`)
 **Requirements**: [FEUI-01, FEUI-02, FEUI-03, FEUI-04, FEUI-05]
 **UI hint**: yes
 **Success Criteria** (what must be TRUE):
-  1. Application shell, typography, and components implement `.planning/DESIGN.md` palette tokens cleanly and build with zero TypeScript errors (`npm run build`).
+  1. Application shell, typography, and components implement `.planning/research/DESIGN.md` palette tokens cleanly and build with zero TypeScript errors (`npm run build`).
   2. User can navigate and operate dedicated **Payments**, **Transactions**, **Fraud Detection**, and **Settlements** interfaces against `/api/pay` and `/health/*`.
   3. Silent HTTP `200` settlement variances (`charged_inr != settled_inr`), `5xx` declines, and `tx_id` copy/correlation cues render clearly in the UI.
 **Plans**: TBD

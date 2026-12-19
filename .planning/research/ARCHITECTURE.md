@@ -59,7 +59,7 @@
 **Trade-offs:** Keeps `services/tests/test_payment_flow.py` green out-of-the-box and mirrors real-world platform engineering where Alloy protects storage tiers.
 
 ### Pattern 3: Modular KuberPay SaaS Frontend with Clean Proxy Boundary
-**What:** Split monolithic `App.tsx` (818 lines) into clean view modules (`PaymentsView`, `TransactionsView`, `FraudView`, `SettlementsView`, `ObservabilityView`) sharing a typed transaction/health store and `.planning/DESIGN.md` tokens.
+**What:** Split monolithic `App.tsx` (818 lines) into clean view modules (`PaymentsView`, `TransactionsView`, `FraudView`, `SettlementsView`, `ObservabilityView`) sharing a typed transaction/health store and `.planning/research/DESIGN.md` tokens.
 **Trade-offs:** Backend `ledger-service` has no `GET /ledger/entries` list endpoint in the starter code; frontend session history + health endpoints work immediately without modifying backend source code, or read-only inspection endpoints can be coordinated via Shared if desired.
 
 ## Data Flow

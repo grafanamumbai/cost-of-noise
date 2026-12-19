@@ -25,7 +25,7 @@ Cut observability ingestion costs (metric active series, log bytes/sec, trace sp
 - [ ] **Deliverable 3 — Metric-First Pipeline & Tail-Based Trace Sampling:** Add `otelcol.connector.spanmetrics` (with exemplars) before sampling, drop `/health` spans, and configure `otelcol.processor.tail_sampling` (5–10% baseline on healthy `200`s; 100% retention on `5xx`, `>800ms`, high-value INR, and `silent_mismatch`).
 - [ ] **Deliverable 4 — Alert Noise Cleanup & Incident-Safe Alerting:** Replace noisy/duplicate rules in `telemetry/grafana/provisioning/alerting/noisy-alerts.yaml` with symptom-based actionable alerts (`5xx` burn, p95 latency SLA, and HTTP `200` `fintech_silent_settlement_mismatch_total`).
 - [ ] **Deliverable 5 — Grafana MCP & Live Fault Replay Verification:** Connect `mcp-grafana` to `http://localhost:3000`, run live fault replay (`POST /admin/fault` and `traffic-gen --replay-faults`), and verify zero blind spots across metrics, logs, traces, and alerts.
-- [ ] **KuberPay Frontend Suite & Grafana Integration:** Redesign and expand `services/frontend/` following `.planning/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`) with dedicated Payments, Transactions, Fraud Detection, Settlements interfaces, and live Grafana dashboard integration.
+- [ ] **KuberPay Frontend Suite & Grafana Integration:** Redesign and expand `services/frontend/` following `.planning/research/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`) with dedicated Payments, Transactions, Fraud Detection, Settlements interfaces, and live Grafana dashboard integration.
 - [ ] **Provisioned Grafana Dashboards:** Provision executive Cost-of-Noise (Before vs. After) and Fintech Incident Health dashboards in `telemetry/grafana/provisioning/dashboards/`.
 
 ### Out of Scope
@@ -49,14 +49,14 @@ Cut observability ingestion costs (metric active series, log bytes/sec, trace sp
 - **Ownership Boundary:** Samyak owns `services/frontend/` (and frontend-facing read-only proxy routes); Sanshrey owns `telemetry/` and `mcp-grafana` setup; backend changes in `services/` require Shared coordination so `pytest -q` and organizer replay traps stay valid.
 - **Memory & Portability:** All 10 containers run within strict `mem_limit` bounds in `docker-compose.yml` (`48m`–`384m`, e.g., Alloy `256m`). Tail-sampling buffers must fit comfortably in `256m`.
 - **Non-Destructive Verification:** Every ingestion cut must prove Before vs. After savings AND pass `traffic-gen --replay-faults` plus `POST /admin/fault` live judging verification.
-- **Design System:** Strictly adhere to `.planning/DESIGN.md` palette (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`) and minimal fintech SaaS aesthetic inspired by `https://capablverse.vercel.app/`.
+- **Design System:** Strictly adhere to `.planning/research/DESIGN.md` palette (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`) and minimal fintech SaaS aesthetic inspired by `https://capablverse.vercel.app/`.
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Enforce cardinality & log/trace optimization in Grafana Alloy (`telemetry/alloy/config.alloy`) first | Preserves raw `/metrics` contract tested by `services/tests/test_payment_flow.py` and centralizes Track 2 ingestion cuts | — Pending |
-| Separate `.planning/DESIGN.md` as single canonical UI contract | Keeps Samyak's 5-interface frontend build aligned on `#88A5C3`/`#AACDDC`/`#F0E4D2`/`#D0C4B6`/`#FFFFFF` tokens without duplicating specs | — Pending |
+| Separate `.planning/research/DESIGN.md` as single canonical UI contract | Keeps Samyak's 5-interface frontend build aligned on `#88A5C3`/`#AACDDC`/`#F0E4D2`/`#D0C4B6`/`#FFFFFF` tokens without duplicating specs | — Pending |
 | Plan Samyak (Frontend) and Sanshrey (Observability) as parallelizable tracks converging on Shared Integration & Verification | Reflects exact team ownership boundaries and prevents merge conflicts between `services/frontend/` and `telemetry/` | — Pending |
 
 ## Evolution

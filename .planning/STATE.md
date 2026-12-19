@@ -54,7 +54,7 @@ Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
 - Initialization: Enforce cardinality, log filtering/PII redaction, `spanmetrics`, and `tail_sampling` in `telemetry/alloy/config.alloy` so Python `/metrics` tests (`pytest -q`) remain green.
-- Initialization: Keep `.planning/DESIGN.md` as the single canonical UI contract (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`).
+- Initialization: Keep `.planning/research/DESIGN.md` as the single canonical UI contract (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`).
 - Initialization: Split roadmap into parallel Sanshrey (`1–4`) and Samyak (`5`) tracks converging on Shared (`6–7`).
 
 ### Pending Todos

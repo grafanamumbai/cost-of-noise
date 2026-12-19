@@ -9,7 +9,7 @@
 
 KuberPay is built atop the Track 2 *Cost of Noise* starter repository containing three Python 3.12 FastAPI microservices (`payment-gateway`, `ledger-service`, `fraud-check`), a React 18 + Vite + Tailwind v4 frontend (`services/frontend/`), a traffic/fault replay generator (`traffic-gen`), and a full Grafana Alloy -> Prometheus / Loki / Tempo / Grafana stack. All intentional noise traps — unbounded metric labels (`user_id`, `tx_id`, `request_id`, `instance_ip`), `DEBUG` heartbeats + PII log leaks (`customer_email`, `card_last4`), 100% unfiltered trace ingestion without `spanmetrics`, and 4 flapping legacy alerts — are currently active and unoptimized.
 
-The optimal strategy splits cleanly along the team's ownership boundaries: **Sanshrey** implements all ingestion cuts and signal preservation inside `telemetry/` (Alloy River pipeline, Grafana provisioned dashboards, symptom-based Unified Alerting, and `mcp-grafana`) without breaking Python unit tests (`pytest -q`), while **Samyak** transforms `services/frontend/` into the premium minimal KuberPay fintech SaaS interface (`.planning/DESIGN.md` palette `#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`) spanning Payments, Transactions, Fraud Detection, Settlements, and Grafana dashboard integration. Both tracks converge in **Shared** Docker coordination, Before vs. After benchmarking, and live fault replay verification.
+The optimal strategy splits cleanly along the team's ownership boundaries: **Sanshrey** implements all ingestion cuts and signal preservation inside `telemetry/` (Alloy River pipeline, Grafana provisioned dashboards, symptom-based Unified Alerting, and `mcp-grafana`) without breaking Python unit tests (`pytest -q`), while **Samyak** transforms `services/frontend/` into the premium minimal KuberPay fintech SaaS interface (`.planning/research/DESIGN.md` palette `#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`) spanning Payments, Transactions, Fraud Detection, Settlements, and Grafana dashboard integration. Both tracks converge in **Shared** Docker coordination, Before vs. After benchmarking, and live fault replay verification.
 
 The highest technical risks are (1) accidentally sampling away `HTTP 200` `silent_mismatch` traces or dropping `SILENT_SETTLEMENT_MISMATCH` logs that contain `status=200`, (2) exceeding Alloy's `256m` container memory limit with `tail_sampling` unless `/health` spans are filtered upstream, and (3) Grafana iframe embedding restrictions when integrating dashboards into the website. Each risk is mapped directly to phase verification gates.
 
@@ -26,7 +26,7 @@ The highest technical risks are (1) accidentally sampling away `HTTP 200` `silen
 - **Shared:** Docker coordination (`INTG-01`) and Before vs. After + live fault replay verification (`MCPV-02`).
 
 ### Architecture Approach
-Keep high-cardinality dropping, log filtering, PII redaction, and trace sampling inside `telemetry/alloy/config.alloy` so backend contracts and `services/tests/` stay intact. Modularize `services/frontend/src/` around a shared palette/token system (`.planning/DESIGN.md`) and typed state store while preserving Nginx's strict boundary (no `/admin/*` or `/metrics` exposure).
+Keep high-cardinality dropping, log filtering, PII redaction, and trace sampling inside `telemetry/alloy/config.alloy` so backend contracts and `services/tests/` stay intact. Modularize `services/frontend/src/` around a shared palette/token system (`.planning/research/DESIGN.md`) and typed state store while preserving Nginx's strict boundary (no `/admin/*` or `/metrics` exposure).
 
 ### Critical Pitfalls
 1. **`HTTP 200` `silent_mismatch` blind spot:** Must match `fintech.silent_mismatch` attribute in `tail_sampling` and alert on `fintech_silent_settlement_mismatch_total`.
@@ -54,7 +54,7 @@ Suggested 7-phase roadmap respecting **Sanshrey** (Phases 1–4), **Samyak** (Ph
 **Delivers:** Cleaned `telemetry/grafana/provisioning/alerting/` rules + provisioned `dashboards/` (`ALRT-01`, `ALRT-02`, `DASH-01`).
 
 ### Phase 5: KuberPay Minimal Fintech SaaS Frontend (Owner: Samyak)
-**Delivers:** Complete `.planning/DESIGN.md` UI system and Payments, Transactions, Fraud Detection, and Settlements interfaces in `services/frontend/` (`FEUI-01`..`FEUI-05`). Runs cleanly in parallel with Phases 1–4.
+**Delivers:** Complete `.planning/research/DESIGN.md` UI system and Payments, Transactions, Fraud Detection, and Settlements interfaces in `services/frontend/` (`FEUI-01`..`FEUI-05`). Runs cleanly in parallel with Phases 1–4.
 
 ### Phase 6: Grafana Website Integration & Docker Coordination (Owner: Samyak + Shared)
 **Delivers:** Embedded Grafana observability views in KuberPay UI (`FEUI-06`) + coordinated `docker-compose.yml` settings (`INTG-01`).

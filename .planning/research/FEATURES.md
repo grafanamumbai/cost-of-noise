@@ -15,7 +15,7 @@
 | Metric-first `spanmetrics` + tail sampling | Core Deliverable 3: keep exact RED metrics while cutting Tempo spans | Sanshrey | MEDIUM | `otelcol.connector.spanmetrics` before `otelcol.processor.tail_sampling` (5–10% healthy `200`, 100% errors / `>800ms` / high-value INR / `silent_mismatch`) |
 | Alert noise cleanup + symptom alerts | Core Deliverable 4: eliminate flapping rules, catch real incidents | Sanshrey | MEDIUM | Remove `noisy-alerts.yaml` noise; alert on `5xx` burn, p95 latency, and `fintech_silent_settlement_mismatch_total` |
 | `mcp-grafana` + live fault replay proof | Core Deliverable 5: live judging verification with zero blind spots | Sanshrey / Shared | MEDIUM | Prove Before vs. After metrics + live `POST /admin/fault` diagnosis |
-| KuberPay multi-interface Fintech SaaS UI | Samyak's core scope: Payments, Transactions, Fraud Detection, Settlements | Samyak | MEDIUM | Implements `.planning/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`) |
+| KuberPay multi-interface Fintech SaaS UI | Samyak's core scope: Payments, Transactions, Fraud Detection, Settlements | Samyak | MEDIUM | Implements `.planning/research/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`) |
 | Embedded Grafana observability in website | Connects Samyak's UI with Sanshrey's provisioned dashboards | Samyak + Sanshrey | MEDIUM | Embed/link Cost-of-Noise & Fintech Golden Signals without exposing `/admin/*` |
 
 ### Differentiators (Competitive Advantage)
@@ -62,7 +62,7 @@ All of the above ──> [INTG-01 Shared Docker Coordination] ──> [MCPV-01/0
 |---------|--------------------|---------------------|----------|
 | Deliverable 1–4 Alloy & Alerting Pipeline | HIGH | LOW–MEDIUM | P1 |
 | Deliverable 5 `mcp-grafana` & Fault Replay | HIGH | LOW | P1 |
-| KuberPay 5-Interface SaaS UI (`.planning/DESIGN.md`) | HIGH | MEDIUM | P1 |
+| KuberPay 5-Interface SaaS UI (`.planning/research/DESIGN.md`) | HIGH | MEDIUM | P1 |
 | Provisioned Dashboards + Website Embed | HIGH | MEDIUM | P1 |
 
 ## Sources
