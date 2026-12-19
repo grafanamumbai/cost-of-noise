@@ -21,19 +21,65 @@ from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    Counter,
+    Gauge,
+    Histogram,
+    disable_created_metrics,
+    generate_latest,
+)
 
-# Deliberately high-cardinality metrics (Trap 1: unbounded user_id, tx_id, request_id, instance_ip)
+# Disable redundant *_created gauge series auto-exported for Counters/Histograms.
+disable_created_metrics()
+
+# Strict allowlists prevent arbitrary paths, user input, or IDs from becoming metric labels.
+ALLOWED_SERVICES = frozenset({"payment-gateway", "ledger-service", "fraud-check"})
+ALLOWED_ENDPOINTS = frozenset({"/pay", "/ledger/record", "/fraud/score", "/health", "/admin/fault"})
+ALLOWED_CORRIDORS = frozenset({"upi_collect", "upi_qr", "imps", "card_3ds", "none"})
+ALLOWED_MERCHANT_TIERS = frozenset({"retail", "enterprise", "smb", "standard", "none"})
+ALLOWED_STATUS_CODES = frozenset({"200", "201", "204", "400", "401", "403", "404", "422", "429", "500", "502", "503", "504"})
+
+
+def _bound_label(value: str | None, allowed: frozenset[str], default: str = "other") -> str:
+    if not value:
+        return default
+    cleaned = str(value).strip().lower()
+    return cleaned if cleaned in allowed else "other"
+
+
+def sanitize_service(service: str | None) -> str:
+    return _bound_label(service, ALLOWED_SERVICES)
+
+
+def sanitize_endpoint(endpoint: str | None) -> str:
+    return _bound_label(endpoint, ALLOWED_ENDPOINTS)
+
+
+def sanitize_corridor(corridor: str | None) -> str:
+    return _bound_label(corridor, ALLOWED_CORRIDORS, default="none")
+
+
+def sanitize_merchant_tier(merchant_tier: str | None) -> str:
+    return _bound_label(merchant_tier, ALLOWED_MERCHANT_TIERS, default="none")
+
+
+def sanitize_status_code(status_code: int) -> str:
+    code = str(int(status_code))
+    return code if code in ALLOWED_STATUS_CODES else "other"
+
+
+# Optimized bounded-cardinality metrics (Phase 2: removed user_id, tx_id, request_id, instance_ip).
 FINTECH_REQUESTS_TOTAL = Counter(
     "fintech_http_requests_total",
-    "Total HTTP requests across fintech services (intentionally over-labeled)",
-    ["service", "endpoint", "status_code", "user_id", "tx_id", "request_id", "instance_ip"],
+    "Total HTTP requests across fintech services (bounded business & RED labels)",
+    ["service", "endpoint", "status_code", "corridor", "merchant_tier"],
 )
 
 FINTECH_PAYMENT_VOLUME_INR = Counter(
     "fintech_payment_volume_inr_total",
-    "Payment volume in INR (intentionally includes unbounded tx_id and merchant_tier)",
-    ["service", "status", "merchant_tier", "user_id", "tx_id"],
+    "Payment volume in INR (bounded business labels)",
+    ["service", "status", "corridor", "merchant_tier"],
 )
 
 FINTECH_REQUEST_DURATION_SECONDS = Histogram(
@@ -165,34 +211,43 @@ def record_high_cardinality_metric(
     request_id: str,
     duration_s: float,
     amount_inr: float = 0.0,
-    merchant_tier: str = "standard",
+    merchant_tier: str = "none",
+    corridor: str = "none",
 ) -> None:
-    """Record metrics carrying intentional high-cardinality labels."""
-    host_ip = socket.gethostname()
+    """Record bounded-cardinality RED and business metrics.
+
+    user_id, tx_id, and request_id are accepted for call-site compatibility only
+    and are intentionally excluded from Prometheus metric labels to prevent
+    unbounded TSDB cardinality. Correlation stays in logs and traces.
+    """
+    del user_id, tx_id, request_id
+    safe_service = sanitize_service(service)
+    safe_endpoint = sanitize_endpoint(endpoint)
+    safe_status_code = sanitize_status_code(status_code)
+    safe_corridor = sanitize_corridor(corridor)
+    safe_tier = sanitize_merchant_tier(merchant_tier)
+
     FINTECH_REQUESTS_TOTAL.labels(
-        service=service,
-        endpoint=endpoint,
-        status_code=str(status_code),
-        user_id=user_id,
-        tx_id=tx_id,
-        request_id=request_id,
-        instance_ip=host_ip,
+        service=safe_service,
+        endpoint=safe_endpoint,
+        status_code=safe_status_code,
+        corridor=safe_corridor,
+        merchant_tier=safe_tier,
     ).inc()
 
     status_bucket = "error" if status_code >= 500 else ("client_err" if status_code >= 400 else "ok")
     FINTECH_REQUEST_DURATION_SECONDS.labels(
-        service=service,
-        endpoint=endpoint,
+        service=safe_service,
+        endpoint=safe_endpoint,
         status=status_bucket,
     ).observe(duration_s)
 
     if amount_inr > 0:
         FINTECH_PAYMENT_VOLUME_INR.labels(
-            service=service,
+            service=safe_service,
             status=status_bucket,
-            merchant_tier=merchant_tier,
-            user_id=user_id,
-            tx_id=tx_id,
+            corridor=safe_corridor,
+            merchant_tier=safe_tier,
         ).inc(amount_inr)
 
 

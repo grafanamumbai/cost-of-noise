@@ -9,11 +9,55 @@ prometheus.scrape "fintech_services" {
     { "__address__" = "fraud-check:8013",     "service" = "fraud-check"     },
   ]
   scrape_interval = "10s"
-  forward_to      = [prometheus.relabel.passthrough.receiver]
+  honor_labels    = false
+  forward_to      = [prometheus.relabel.fintech_metrics_guard.receiver]
 }
 
-prometheus.relabel "passthrough" {
-  // Currently forwards ALL unbounded labels (user_id, tx_id, request_id, instance_ip).
+prometheus.relabel "fintech_metrics_guard" {
+  // Phase 2: Resolve service/exported_service duplication created when scrape
+  // targets set service=<name> matching the app's own service label.
+  // Safe because exported_service is strictly identical to service for all fintech services.
+  rule {
+    action = "labeldrop"
+    regex  = "exported_service"
+  }
+
+  // Defensive guardrail (NO blind labeldrop on counters):
+  // If any future regression reintroduces unbounded labels on fintech_* metrics,
+  // drop the offending series outright instead of collapsing counters into
+  // duplicate-sample collisions.
+  rule {
+    source_labels = ["__name__", "user_id"]
+    separator     = ";"
+    regex         = "fintech_.*;.+"
+    action        = "drop"
+  }
+  rule {
+    source_labels = ["__name__", "tx_id"]
+    separator     = ";"
+    regex         = "fintech_.*;.+"
+    action        = "drop"
+  }
+  rule {
+    source_labels = ["__name__", "request_id"]
+    separator     = ";"
+    regex         = "fintech_.*;.+"
+    action        = "drop"
+  }
+  rule {
+    source_labels = ["__name__", "instance_ip"]
+    separator     = ";"
+    regex         = "fintech_.*;.+"
+    action        = "drop"
+  }
+
+  // Defensive drop of redundant *_created series for fintech_* metrics.
+  rule {
+    source_labels = ["__name__"]
+    regex         = "fintech_.*_created"
+    action        = "drop"
+  }
+
   forward_to = [prometheus.remote_write.local.receiver]
 }
 

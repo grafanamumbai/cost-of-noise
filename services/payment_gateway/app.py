@@ -19,6 +19,7 @@ from services.common.telemetry import (
     FINTECH_SILENT_MISMATCH_TOTAL,
     emit_noisy_request_logs,
     record_high_cardinality_metric,
+    sanitize_corridor,
     setup_telemetry,
     start_debug_heartbeat,
 )
@@ -141,7 +142,7 @@ async def process_payment(req: PayRequest) -> dict[str, object]:
                     span.set_attribute("fintech.charged_inr", req.amount_inr)
                     span.set_attribute("fintech.settled_inr", settled_amount)
                     FINTECH_SILENT_MISMATCH_TOTAL.labels(
-                        service=SERVICE_NAME, corridor=req.corridor
+                        service=SERVICE_NAME, corridor=sanitize_corridor(req.corridor)
                     ).inc()
                     log.error(
                         "SILENT_SETTLEMENT_MISMATCH tx_id=%s charged_inr=%.2f settled_inr=%.2f status=200",
@@ -196,4 +197,5 @@ async def process_payment(req: PayRequest) -> dict[str, object]:
                 duration_s=time.perf_counter() - t0,
                 amount_inr=req.amount_inr,
                 merchant_tier=req.merchant_tier,
+                corridor=req.corridor,
             )
