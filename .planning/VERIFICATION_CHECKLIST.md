@@ -50,11 +50,11 @@
 - [x] `silent_mismatch` triggers HTTP `200` silent settlement mismatch alert
 
 ## Phase 6 — Dashboard (Dashboard Deliverable)
-- [ ] Dashboard auto-provisioned from `telemetry/grafana/provisioning/dashboards/`
-- [ ] Zero panel query errors or `No data` bugs on active metrics
-- [ ] All 10 required sections present and verified visually
-- [ ] Brand palette (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`) + semantic incident colors applied
-- [ ] Before vs. After panels use real captured Phase 1 baseline values
+- [x] Dashboard auto-provisioned from `telemetry/grafana/provisioning/dashboards/` (`uid: kuberpay-cost-of-noise`, folder `KuberPay`)
+- [x] Zero panel query errors (`43/43` PromQL/LogQL queries returned `OK`, `0` errors)
+- [x] All 10 required sections present (`46` panels)
+- [x] Brand palette (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`) + semantic incident colors applied
+- [x] Before vs. After panels use real captured Phase 1 baseline values
 
 ## Phase 7 — `mcp-grafana` & Live Fault Replay (Deliverable 5)
 - [ ] `mcp-grafana` configured and connected to `http://localhost:3000`

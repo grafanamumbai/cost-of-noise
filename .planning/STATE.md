@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: executing
 progress:
   total_phases: 7
-  completed_phases: 5
-  total_plans: 5
-  completed_plans: 5
-  percent: 71
+  completed_phases: 6
+  total_plans: 6
+  completed_plans: 6
+  percent: 86
 ---
 
 # Project State
@@ -16,16 +16,16 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-19)
 
 **Core value:** Real, verified telemetry cost reductions without any blind spots during live fintech faults.
-**Current focus:** Phase 6 — Provisioned Grafana Dashboard (in progress)
+**Current focus:** Phase 7 — `mcp-grafana` & Live Fault Replay Verification (final phase)
 
 ## Current Position
 
-Phase: 6 of 7 (Provisioned Grafana Dashboard) — Phases 1–5 Complete
+Phase: 7 of 7 (`mcp-grafana` & Live Fault Replay Verification) — Phases 1–6 Complete
 Plan: 0 of TBD in current phase
-Status: Phase 5 alerting verified (`0/4` normal, `4/4` replay), committed & pushed
-Last activity: 2026-12-19 — Phase 5 cut normal-mode firing alerts `3 → 0 (-100%)` and verified all 4 fault modes fire
+Status: Phase 6 dashboard provisioned (`46` panels, `43/43` queries OK), committed & pushed
+Last activity: 2026-12-19 — Phase 6 KuberPay dashboard auto-provisioned at `http://localhost:3000/d/kuberpay-cost-of-noise`
 
-Progress: [███████░░░] 71%
+Progress: [█████████░] 86%
 
 ## Performance Metrics
 
@@ -41,7 +41,8 @@ Progress: [███████░░░] 71%
 | 3 | 1 | - | - |
 | 4 | 1 | - | - |
 | 5 | 1 | - | - |
-| 6–7 | 0 | - | - |
+| 6 | 1 | - | - |
+| 7 | 0 | - | - |
 
 ## Accumulated Context
 
@@ -53,7 +54,7 @@ Full log in `.planning/PROJECT.md`. Recent decisions:
 - **Init**: Flagged counter-collision risk if using naive `labeldrop` in `prometheus.relabel`, plus `test_payment_flow.py` asserting `user_id`/`tx_id` on raw `/metrics`.
 - **Phase 1**: Stack verified healthy (10/10 containers, 0 restarts, volumes preserved, `pytest -q` 4 passed). Baseline saved to `.planning/evidence/baseline/`.
 - **Phase 2**: Source-level cleanup implemented (`services/common/telemetry.py`, `disable_created_metrics()`, strict allowlists) + Alloy `fintech_metrics_guard` (drops duplicate `exported_service`, drops any regressing high-cardinality *series* without blind counter `labeldrop`).
-- **Phase 5**: Deleted 4 noisy rules via `deleteRules`; added 4 actionable rules in `fintech-alerts.yaml` (`0/4` firing normal, `4/4` firing on fault replay). Evidence in `.planning/evidence/phase-5/`.
+- **Phase 6**: Auto-provisioned `kuberpay-observability.json` (`46` panels, 10 sections, brand palette `#88A5C3`/`#AACDDC`/`#F0E4D2`/`#D0C4B6`/`#FFFFFF` + semantic incident colors); `43/43` live queries OK (`0` errors). Evidence in `.planning/evidence/phase-6/`.
 - **AI Policy (2026-12-19)**: Approved OpenAI models: `gpt-6-luna` (primary reasoning), `text-embedding-3-small` (optional semantic search/retrieval), `text-embedding-ada-002` (available, unused). Env-var config only; zero API calls before AI integration phase.
 - **Git Policy (2026-12-19)**: Commit and push every successfully verified phase to `feature/sanshrey-observability`.
 
@@ -76,7 +77,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-19 14:32
-Stopped at: Phase 5 incident-safe alerting verified and pushed. Proceeding to Phase 6 (Dashboard validation).
+Last session: 2026-12-19 14:35
+Stopped at: Phase 6 dashboard verified and pushed. Proceeding to Phase 7 (`mcp-grafana` setup & final live verification).
 Resume file: None
-Next step: Verify provisioned KuberPay dashboard in Grafana `:3000`, then proceed to Phase 7 (`mcp-grafana` & live verification).
+Next step: Configure official `mcp-grafana` (env vars / Docker image fallback if binary missing) and execute final verification & CI checks.

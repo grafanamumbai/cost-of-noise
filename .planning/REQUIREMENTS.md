@@ -42,8 +42,8 @@
 
 ### Deliverable 5: Grafana Dashboard (DASH)
 
-- [ ] **DASH-01**: Provisioned Grafana dashboard (`telemetry/grafana/provisioning/dashboards/`) loads automatically on startup with all 10 required sections (executive overview, cost savings, metrics cardinality, log ingestion & PII protection, trace sampling efficiency, RED metrics, payment reliability, settlement mismatches, active incidents, before vs after comparison)
-- [ ] **DASH-02**: Brand palette (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`) applied consistently with semantic colors for incidents, and zero fabricated static values (real Prometheus/Loki/Tempo queries + documented baseline reference variables)
+- [x] **DASH-01**: Provisioned Grafana dashboard (`telemetry/grafana/provisioning/dashboards/`) loads automatically on startup with all 10 required sections (executive overview, cost savings, metrics cardinality, log ingestion & PII protection, trace sampling efficiency, RED metrics, payment reliability, settlement mismatches, active incidents, before vs after comparison)
+- [x] **DASH-02**: Brand palette (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`) applied consistently with semantic colors for incidents, and zero fabricated static values (real Prometheus/Loki/Tempo queries + documented baseline reference variables)
 
 ### AI Integration Policy & Requirements (AI)
 
@@ -97,8 +97,8 @@
 | ALRT-02 | Phase 5 | Complete (2026-12-19) |
 | ALRT-03 | Phase 5 | Complete (2026-12-19) |
 | ALRT-04 | Phase 5 | Complete (2026-12-19) |
-| DASH-01 | Phase 6 | Pending |
-| DASH-02 | Phase 6 | Pending |
+| DASH-01 | Phase 6 | Complete (2026-12-19) |
+| DASH-02 | Phase 6 | Complete (2026-12-19) |
 | MCPV-01 | Phase 7 | Pending |
 | MCPV-02 | Phase 7 | Pending |
 | MCPV-03 | Phase 7 | Pending |
