@@ -160,8 +160,8 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Active Fault Mode",
-      "description": "0 = Normal checkout flow; 1 = Chaos fault injected via POST /admin/fault.",
+      "title": "Chaos Injector Mode",
+      "description": "Shows current POST /admin/fault state label (normal / gateway_503 / slow_settlement / silent_mismatch / fraud_timeout). For chaos verification only \u2014 do NOT use as an incident diagnosis shortcut.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -179,8 +179,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(fintech_active_fault_mode{mode!=\"normal\"} == 1) or vector(0)",
-          "legendFormat": "Faults Active",
+          "expr": "fintech_active_fault_mode{service=\"payment-gateway\"} == 1",
+          "legendFormat": "{{mode}}",
           "instant": true,
           "range": false,
           "exemplar": false
@@ -190,40 +190,97 @@
         "defaults": {
           "unit": "short",
           "color": {
-            "mode": "thresholds",
-            "fixedColor": "#88A5C3"
+            "mode": "fixed",
+            "fixedColor": "#F0E4D2"
           },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#56A64B",
+                "color": "#F0E4D2",
                 "value": null
-              },
-              {
-                "color": "#E02F44",
-                "value": 1
               }
             ]
           },
-          "noValue": "0",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "NORMAL",
-                  "color": "#56A64B"
-                },
-                "1": {
-                  "text": "FAULT ACTIVE",
-                  "color": "#E02F44"
+          "noValue": "0"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "normal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A64B"
                 }
               }
-            }
-          ]
-        },
-        "overrides": []
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "gateway_503"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E02F44"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "slow_settlement"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "silent_mismatch"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E02F44"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fraud_timeout"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E02F44"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -234,7 +291,7 @@
           "fields": ""
         },
         "orientation": "auto",
-        "textMode": "auto",
+        "textMode": "name",
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "auto"
@@ -1752,8 +1809,8 @@
     {
       "id": 27,
       "type": "timeseries",
-      "title": "Alloy Process Memory (budget: 256 MiB)",
-      "description": "Container cgroup limit is 256 MiB (Go RSS may report virtual/mapped pages higher than cgroup).",
+      "title": "Alloy Process Resident Memory (Go RSS \u2014 NOT Docker cgroup)",
+      "description": "Go process RSS includes mapped/unreclaimed pages and is NOT comparable 1:1 to Docker's 256 MiB cgroup limit. Check `docker stats alloy` for true cgroup usage (~175 MiB / 256 MiB).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1772,7 +1829,7 @@
             "uid": "prometheus"
           },
           "expr": "process_resident_memory_bytes{job=\"alloy\"}",
-          "legendFormat": "Alloy RSS",
+          "legendFormat": "Alloy Go RSS",
           "instant": false,
           "range": true,
           "exemplar": false
@@ -1800,7 +1857,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Alloy RSS"
+              "options": "Alloy Go RSS"
             },
             "properties": [
               {
@@ -1980,8 +2037,8 @@
     {
       "id": 31,
       "type": "timeseries",
-      "title": "Latency P50 / P95 (App vs. Spanmetrics + Exemplars)",
-      "description": "",
+      "title": "Latency P50 / P95 (App vs. Spanmetrics \u2014 interpolated) + >800ms Count",
+      "description": "Explicit 0.8s bucket added to app histogram (BUG-15). histogram_quantile remains a bucket-interpolated estimate. Pre-sampling routine exemplars may 404 in Tempo (BUG-11); critical/slow/error/mismatch traces are retained 100%.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2000,7 +2057,7 @@
             "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.50, sum by (le) (rate(fintech_request_duration_seconds_bucket{service=\"payment-gateway\", endpoint=\"/pay\"}[2m]))) * 1000",
-          "legendFormat": "App P50 (ms)",
+          "legendFormat": "App P50 (ms, est.)",
           "instant": false,
           "range": true,
           "exemplar": false
@@ -2012,7 +2069,7 @@
             "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (le) (rate(fintech_request_duration_seconds_bucket{service=\"payment-gateway\", endpoint=\"/pay\"}[2m]))) * 1000",
-          "legendFormat": "App P95 (ms)",
+          "legendFormat": "App P95 (ms, est.)",
           "instant": false,
           "range": true,
           "exemplar": false
@@ -2024,7 +2081,7 @@
             "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_duration_milliseconds_bucket{span_name=\"POST /pay\"}[2m])))",
-          "legendFormat": "Spanmetrics P95 (ms, exemplars)",
+          "legendFormat": "Spanmetrics P95 (ms, est.)",
           "instant": false,
           "range": true,
           "exemplar": true
@@ -2064,7 +2121,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "App P50 (ms)"
+              "options": "App P50 (ms, est.)"
             },
             "properties": [
               {
@@ -2079,7 +2136,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "App P95 (ms)"
+              "options": "App P95 (ms, est.)"
             },
             "properties": [
               {
@@ -2094,7 +2151,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Spanmetrics P95 (ms, exemplars)"
+              "options": "Spanmetrics P95 (ms, est.)"
             },
             "properties": [
               {
@@ -2138,7 +2195,7 @@
     {
       "id": 32,
       "type": "row",
-      "title": "7. Payment Reliability & Business KPIs",
+      "title": "7. Payment Reliability & Separated INR Volume (Charged vs. Settled vs. Failed)",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -2151,15 +2208,15 @@
     {
       "id": 33,
       "type": "timeseries",
-      "title": "Payment Volume (INR/min) by Corridor & Tier",
-      "description": "",
+      "title": "Successful Charged Volume (INR/min, HTTP 200 status=ok)",
+      "description": "BUG-12 fix: filtered strictly to status=ok. Represents charged INR on HTTP 200 \u2014 NOT settled INR (see Settled Volume panel).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "h": 7,
-        "w": 12,
+        "w": 8,
         "x": 0,
         "y": 50
       },
@@ -2170,7 +2227,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "60 * sum by (corridor, merchant_tier) (rate(fintech_payment_volume_inr_total{corridor=~\"$corridor\", merchant_tier=~\"$merchant_tier\"}[2m]))",
+          "expr": "60 * sum by (corridor, merchant_tier) (rate(fintech_payment_volume_inr_total{service=\"payment-gateway\", status=\"ok\", corridor=~\"$corridor\", merchant_tier=~\"$merchant_tier\"}[2m]))",
           "legendFormat": "{{corridor}} / {{merchant_tier}}",
           "instant": false,
           "range": true,
@@ -2212,8 +2269,8 @@
     {
       "id": 34,
       "type": "timeseries",
-      "title": "Requests by HTTP Status Code (payment-gateway)",
-      "description": "",
+      "title": "Actual Ledger-Settled Volume (INR/min, matched vs. mismatch)",
+      "description": "Actual settled INR committed to ledger-service on HTTP 200 only. Exposes 0.1x silent settlement mismatches honestly.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2221,8 +2278,245 @@
       "gridPos": {
         "h": 7,
         "w": 8,
-        "x": 12,
+        "x": 8,
         "y": 50
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "60 * sum by (settlement_status) (rate(fintech_settled_volume_inr_total{service=\"payment-gateway\", corridor=~\"$corridor\", merchant_tier=~\"$merchant_tier\"}[2m]))",
+          "legendFormat": "settled:{{settlement_status}}",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyINR",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "spanNulls": true,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "settled:matched"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A64B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "settled:mismatch"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E02F44"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 35,
+      "type": "stat",
+      "title": "Failed Attempted INR (2m)",
+      "description": "Attempted INR that failed with HTTP 5xx (status=error). Never counted as successful revenue.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 16,
+        "y": 50
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(fintech_payment_volume_inr_total{service=\"payment-gateway\", status=\"error\"}[2m])) or vector(0)",
+          "legendFormat": "Failed INR",
+          "instant": true,
+          "range": false,
+          "exemplar": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyINR",
+          "color": {
+            "mode": "thresholds",
+            "fixedColor": "#88A5C3"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56A64B",
+                "value": null
+              },
+              {
+                "color": "#FF9830",
+                "value": 1000
+              },
+              {
+                "color": "#E02F44",
+                "value": 5000
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 36,
+      "type": "stat",
+      "title": "Requests > 800ms (exact le=0.8)",
+      "description": "Exact count of /pay requests exceeding 800ms using explicit le=0.8 histogram bucket (BUG-15).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 20,
+        "y": 50
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum(increase(fintech_request_duration_seconds_count{service=\"payment-gateway\", endpoint=\"/pay\"}[5m])) or vector(0)) - (sum(increase(fintech_request_duration_seconds_bucket{service=\"payment-gateway\", endpoint=\"/pay\", le=\"0.8\"}[5m])) or vector(0))",
+          "legendFormat": ">800ms",
+          "instant": true,
+          "range": false,
+          "exemplar": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds",
+            "fixedColor": "#88A5C3"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#56A64B",
+                "value": null
+              },
+              {
+                "color": "#FF9830",
+                "value": 1
+              },
+              {
+                "color": "#E02F44",
+                "value": 5
+              }
+            ]
+          },
+          "noValue": "0",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 37,
+      "type": "timeseries",
+      "title": "Requests by HTTP Status Code (payment-gateway /pay)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 57
       },
       "targets": [
         {
@@ -2332,79 +2626,7 @@
       }
     },
     {
-      "id": 35,
-      "type": "stat",
-      "title": "Failed INR Volume (2m)",
-      "description": "Alert fires when > INR 5,000 fails in 2m.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 4,
-        "x": 20,
-        "y": 50
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(increase(fintech_payment_volume_inr_total{service=\"payment-gateway\", status=\"error\"}[2m])) or vector(0)",
-          "legendFormat": "Failed INR",
-          "instant": true,
-          "range": false,
-          "exemplar": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyINR",
-          "color": {
-            "mode": "thresholds",
-            "fixedColor": "#88A5C3"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#56A64B",
-                "value": null
-              },
-              {
-                "color": "#FF9830",
-                "value": 1000
-              },
-              {
-                "color": "#E02F44",
-                "value": 5000
-              }
-            ]
-          },
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "orientation": "auto",
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto"
-      }
-    },
-    {
-      "id": 36,
+      "id": 38,
       "type": "row",
       "title": "8. Silent Settlement Mismatches (HTTP 200 Blind-Spot Guard)",
       "collapsed": false,
@@ -2412,12 +2634,12 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 57
+        "y": 63
       },
       "panels": []
     },
     {
-      "id": 37,
+      "id": 39,
       "type": "timeseries",
       "title": "Silent Settlement Mismatches by Corridor (count / 2m)",
       "description": "",
@@ -2429,7 +2651,7 @@
         "h": 7,
         "w": 10,
         "x": 0,
-        "y": 58
+        "y": 64
       },
       "targets": [
         {
@@ -2539,7 +2761,7 @@
       }
     },
     {
-      "id": 38,
+      "id": 40,
       "type": "logs",
       "title": "SILENT_SETTLEMENT_MISMATCH & Ledger Divergence Audit Logs",
       "description": "",
@@ -2551,7 +2773,7 @@
         "h": 7,
         "w": 14,
         "x": 10,
-        "y": 58
+        "y": 64
       },
       "targets": [
         {
@@ -2577,7 +2799,7 @@
       }
     },
     {
-      "id": 39,
+      "id": 41,
       "type": "row",
       "title": "9. Active Incidents & Actionable Alerts",
       "collapsed": false,
@@ -2585,19 +2807,19 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 65
+        "y": 71
       },
       "panels": []
     },
     {
-      "id": 40,
+      "id": 42,
       "type": "alertlist",
       "title": "KuberPay Firing & Pending Alerts",
       "gridPos": {
         "h": 7,
         "w": 16,
         "x": 0,
-        "y": 66
+        "y": 72
       },
       "options": {
         "showOptions": "current",
@@ -2618,35 +2840,35 @@
       }
     },
     {
-      "id": 41,
+      "id": 43,
       "type": "text",
       "title": "Observability Stack Quick Links & Palette",
       "gridPos": {
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 66
+        "y": 72
       },
       "options": {
         "mode": "markdown",
-        "content": "### KuberPay Endpoints\n- **Checkout UI**: http://localhost:8080\n- **Grafana Alloy UI**: http://localhost:12345\n- **Prometheus**: http://localhost:9090\n- **Tempo**: http://localhost:3200\n- **Loki**: http://localhost:3100\n\n### Brand Tokens\n`#88A5C3` Primary \u00b7 `#AACDDC` Secondary \u00b7 `#F0E4D2` Highlight \u00b7 `#D0C4B6` Baseline \u00b7 `#FFFFFF` Hero\n\n### Verified Incident Safety\n- Normal traffic: **0 firing alerts**\n- `gateway_503` / `fraud_timeout`: 5xx burn + high-value INR alerts\n- `slow_settlement`: P95 > 800ms alert\n- `silent_mismatch`: HTTP 200 mismatch alert + audit log"
+        "content": "### KuberPay Endpoints\n- **Checkout UI**: http://localhost:8080\n- **Grafana Alloy UI**: http://localhost:12345\n- **Prometheus**: http://localhost:9090\n- **Tempo**: http://localhost:3200\n- **Loki**: http://localhost:3100\n\n### Retained-Trace Drill-Down (BUG-11)\n- [All Error/5xx Traces (Tempo)](/explore?left=%7B%22datasource%22:%22tempo%22,%22queries%22:%5B%7B%22queryType%22:%22traceql%22,%22query%22:%22%7B%20status%3Derror%20%7C%7C%20span.http.status_code%3E%3D500%20%7D%22%7D%5D%7D)\n- [All Slow >800ms Traces (Tempo)](/explore?left=%7B%22datasource%22:%22tempo%22,%22queries%22:%5B%7B%22queryType%22:%22traceql%22,%22query%22:%22%7B%20duration%20%3E%20800ms%20%7D%22%7D%5D%7D)\n- [All Silent Mismatch Traces (Tempo)](/explore?left=%7B%22datasource%22:%22tempo%22,%22queries%22:%5B%7B%22queryType%22:%22traceql%22,%22query%22:%22%7B%20span.fintech.silent_mismatch%3Dtrue%20%7D%22%7D%5D%7D)\n\n### Brand Tokens\n`#88A5C3` Primary \u00b7 `#AACDDC` Secondary \u00b7 `#F0E4D2` Highlight \u00b7 `#D0C4B6` Baseline \u00b7 `#FFFFFF` Hero\n\n### Verified Incident Safety\n- Normal traffic: **0 firing alerts**\n- `gateway_503` / `fraud_timeout`: 5xx burn + high-value INR alerts\n- `slow_settlement`: P95 > 800ms alert\n- `silent_mismatch`: HTTP 200 mismatch alert + audit log"
       }
     },
     {
-      "id": 42,
+      "id": 44,
       "type": "row",
-      "title": "10. Before vs. After Comparison (Phase 1 Baseline vs. Live Optimized)",
+      "title": "10. Before vs. After Comparison (Phase 1 Baseline [incl. *_created] vs. Live Optimized)",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 73
+        "y": 79
       },
       "panels": []
     },
     {
-      "id": 43,
+      "id": 45,
       "type": "barchart",
       "title": "Active fintech_* Series: Before vs. Live",
       "description": "",
@@ -2658,7 +2880,7 @@
         "h": 6,
         "w": 6,
         "x": 0,
-        "y": 74
+        "y": 80
       },
       "targets": [
         {
@@ -2741,7 +2963,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 46,
       "type": "barchart",
       "title": "Prometheus Samples/s: Before vs. Live",
       "description": "",
@@ -2753,7 +2975,7 @@
         "h": 6,
         "w": 6,
         "x": 6,
-        "y": 74
+        "y": 80
       },
       "targets": [
         {
@@ -2836,7 +3058,7 @@
       }
     },
     {
-      "id": 45,
+      "id": 47,
       "type": "barchart",
       "title": "Loki Bytes/s: Before vs. Live",
       "description": "",
@@ -2848,7 +3070,7 @@
         "h": 6,
         "w": 6,
         "x": 12,
-        "y": 74
+        "y": 80
       },
       "targets": [
         {
@@ -2929,7 +3151,7 @@
       }
     },
     {
-      "id": 46,
+      "id": 48,
       "type": "barchart",
       "title": "Tempo Spans/s: Before vs. Live",
       "description": "",
@@ -2941,7 +3163,7 @@
         "h": 6,
         "w": 6,
         "x": 18,
-        "y": 74
+        "y": 80
       },
       "targets": [
         {
