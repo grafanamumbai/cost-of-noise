@@ -20,9 +20,11 @@
 @layer base {
   html,
   body {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: var(--cream);
     color: var(--ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
   }
 
   code,
@@ -37,7 +39,112 @@
   }
 }
 
-/* Subtle custom scrollbar matching warm taupe/cream surfaces */
+/* Refined fintech surface elevation (zero heavy drop shadows) */
+.kp-card {
+  background-color: var(--white);
+  border: 1px solid var(--taupe);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px rgba(26, 36, 51, 0.03);
+}
+
+.kp-card-interactive {
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 140ms ease;
+}
+
+.kp-card-interactive:hover {
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(26, 36, 51, 0.05);
+}
+
+.kp-press {
+  transition: transform 110ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.kp-press:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+@keyframes kpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kpDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes kpPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes kpToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kpShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-kp-fade {
+  animation: kpFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-kp-drawer {
+  animation: kpDrawerIn 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-kp-pop {
+  animation: kpPopIn 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-kp-toast {
+  animation: kpToastIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kp-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(240, 228, 210, 0.55) 25%,
+    rgba(208, 196, 182, 0.38) 50%,
+    rgba(240, 228, 210, 0.55) 75%
+  );
+  background-size: 200% 100%;
+  animation: kpShimmer 1.4s infinite linear;
+}
+
+/* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -55,4 +162,3 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #88A5C3;
 }
-

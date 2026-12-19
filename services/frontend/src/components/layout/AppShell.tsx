@@ -34,7 +34,7 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex bg-[#F0E4D2] text-[#1A2433]">
+    <div className="min-h-screen flex bg-[#F0E4D2] text-[#1A2433] overflow-x-hidden">
       <Sidebar
         activePage={activePage}
         onSelectPage={onSelectPage}
@@ -60,8 +60,10 @@ export function AppShell({
           profileRole={profileRole}
         />
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-6">
-          {children}
+        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+          <div key={activePage} className="animate-kp-fade space-y-6">
+            {children}
+          </div>
         </main>
       </div>
     </div>

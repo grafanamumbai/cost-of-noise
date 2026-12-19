@@ -1,0 +1,158 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+index 0000000..1111111 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -80,6 +80,7 @@ services:
+       GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER:-admin}
+       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-admin}
+       GF_USERS_ALLOW_SIGN_UP: "false"
++      GF_SECURITY_ALLOW_EMBEDDING: "true"
+     volumes:
+       - ./telemetry/grafana/provisioning:/etc/grafana/provisioning:ro
+       - grafana_data:/var/lib/grafana
+diff --git a/telemetry/alloy/config.alloy b/telemetry/alloy/config.alloy
+index 0000000..2222222 100644
+--- a/telemetry/alloy/config.alloy
++++ b/telemetry/alloy/config.alloy
+@@ -1,6 +1,5 @@
+-// Deliberately over-instrumented Grafana Alloy config for Track 2 starter kit.
+-// Optimize this pipeline: drop high-cardinality labels, filter DEBUG/health noise,
+-// and configure metric-first spanmetrics + tail-based trace sampling.
++// Optimized Track 2 Grafana Alloy pipeline: drops unbounded labels,
++// filters DEBUG/health log noise + masks PII, generates spanmetrics before tail sampling.
+ 
+ prometheus.scrape "fintech_services" {
+   targets = [
+@@ -9,12 +8,15 @@ prometheus.scrape "fintech_services" {
+     { "__address__" = "fraud-check:8013",     "service" = "fraud-check"     },
+   ]
+   scrape_interval = "10s"
+-  forward_to      = [prometheus.relabel.passthrough.receiver]
++  forward_to      = [prometheus.relabel.drop_high_cardinality.receiver]
+ }
+ 
+-prometheus.relabel "passthrough" {
+-  // Currently forwards ALL unbounded labels (user_id, tx_id, request_id, instance_ip).
++prometheus.relabel "drop_high_cardinality" {
++  rule {
++    action = "labeldrop"
++    regex  = "user_id|tx_id|request_id|instance_ip"
++  }
+   forward_to = [prometheus.remote_write.local.receiver]
+ }
+ 
+@@ -31,19 +33,57 @@ otelcol.receiver.otlp "default" {
+     endpoint = "0.0.0.0:4318"
+   }
+   output {
+-    traces = [otelcol.processor.batch.default.input]
++    traces = [otelcol.processor.filter.drop_health.input]
+     logs   = [otelcol.processor.batch.default.input]
+   }
+ }
+ 
+-otelcol.processor.batch "default" {
+-  send_batch_size = 512
+-  timeout         = "2s"
++otelcol.processor.filter "drop_health" {
++  error_mode = "ignore"
++  traces {
++    span = [
++      "attributes[\"http.target\"] == \"/health\"",
++      "attributes[\"url.path\"] == \"/health\"",
++      "name == \"GET /health\"",
++    ]
++  }
+   output {
+-    // Currently sends 100% of traces (including /health and routine healthy calls) to Tempo.
+-    traces = [otelcol.exporter.otlp.tempo.input]
+-    // Currently ships 100% of DEBUG heartbeats and unredacted payload logs to Loki.
+-    logs   = [otelcol.exporter.loki.default.input]
++    traces = [otelcol.connector.spanmetrics.default.input, otelcol.processor.tail_sampling.default.input]
++  }
++}
++
++otelcol.connector.spanmetrics "default" {
++  dimension {
++    name = "fintech.corridor"
++  }
++  histogram {
++    explicit {
++      buckets = ["10ms", "50ms", "100ms", "250ms", "500ms", "800ms", "1500ms", "3000ms"]
++    }
++  }
++  output {
++    metrics = [otelcol.exporter.prometheus.spanmetrics.input]
++  }
++}
++
++otelcol.exporter.prometheus "spanmetrics" {
++  forward_to = [prometheus.remote_write.local.receiver]
++}
++
++otelcol.processor.tail_sampling "default" {
++  decision_wait = "5s"
++  num_traces    = 5000
++  policy {
++    name = "keep-errors"
++    type = "status_code"
++    status_code { status_codes = ["ERROR"] }
++  }
++  policy {
++    name = "keep-slow-tx"
++    type = "latency"
++    latency { threshold_ms = 800 }
++  }
++  policy {
++    name = "keep-silent-mismatch"
++    type = "boolean_attribute"
++    boolean_attribute { key = "fintech.silent_mismatch" value = true }
++  }
++  policy {
++    name = "keep-high-value"
++    type = "numeric_attribute"
++    numeric_attribute { key = "fintech.amount_inr" min_value = 5000 max_value = 100000000 }
++  }
++  policy {
++    name = "sample-normal-10pct"
++    type = "probabilistic"
++    probabilistic { sampling_percentage = 10 }
++  }
++  output {
++    traces = [otelcol.processor.batch.default.input]
++  }
++}
++
++otelcol.processor.batch "default" {
++  send_batch_size = 512
++  timeout         = "2s"
++  output {
++    traces = [otelcol.exporter.otlp.tempo.input]
++    logs   = [otelcol.exporter.loki.default.input]
+   }
+ }
+ 
+@@ -57,11 +97,22 @@ otelcol.exporter.otlp "tempo" {
+ }
+ 
+ otelcol.exporter.loki "default" {
+-  forward_to = [loki.process.passthrough.receiver]
++  forward_to = [loki.process.filter_and_redact.receiver]
+ }
+ 
+-loki.process "passthrough" {
+-  // Add stage.drop / stage.replace rules here to cut noisy DEBUG logs and redact PII.
++loki.process "filter_and_redact" {
++  stage.drop {
++    expression = ".*(heartbeat_ok|health_probe|severity_text=\"DEBUG\"|\"level\":\"DEBUG\").*"
++  }
++  stage.replace {
++    expression = "([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})"
++    replace    = "[REDACTED_EMAIL]"
++  }
++  stage.replace {
++    expression = "card_last4=(\\d{4})"
++    replace    = "card_last4=[REDACTED]"
++  }
+   forward_to = [loki.write.default.receiver]
+ }

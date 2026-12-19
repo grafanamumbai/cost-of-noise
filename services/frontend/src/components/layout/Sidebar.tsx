@@ -26,11 +26,11 @@ export const NAV_ITEMS: Array<{
   icon: typeof LayoutDashboard;
 }> = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
-  { key: "payments", label: "Payments", icon: CreditCard },
-  { key: "transactions", label: "Transactions", icon: ArrowLeftRight },
-  { key: "fraud", label: "Fraud Detection", icon: ShieldAlert },
-  { key: "settlements", label: "Settlements", icon: Scale },
-  { key: "observability", label: "Observability", icon: Activity },
+  { key: "payments", label: "Make Payment", icon: CreditCard },
+  { key: "transactions", label: "All Payments", icon: ArrowLeftRight },
+  { key: "fraud", label: "Fraud Check", icon: ShieldAlert },
+  { key: "settlements", label: "Money Check", icon: Scale },
+  { key: "observability", label: "System Health", icon: Activity },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -54,7 +54,7 @@ export function Sidebar({
             onSelectPage("overview");
             onCloseMobile();
           }}
-          className="flex items-center gap-2.5 text-left min-w-0"
+          className="kp-press flex items-center gap-2.5 text-left min-w-0"
         >
           <div className="h-9 w-9 rounded-md bg-[#88A5C3] text-white flex items-center justify-center shrink-0">
             <Landmark className="h-5 w-5" />
@@ -65,11 +65,11 @@ export function Sidebar({
                 <span className="text-base font-semibold tracking-tight text-[#1A2433]">
                   KuberPay
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F0E4D2] border border-[#D0C4B6] text-[#1C2E40]">
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#F0E4D2] border border-[#D0C4B6] text-[#1C2E40]">
                   INR
                 </span>
               </div>
-              <p className="text-[11px] text-[#525E6D] truncate">Clearing &amp; Signal Ops</p>
+              <p className="text-[11px] text-[#525E6D] truncate">Simple Payment Monitor</p>
             </div>
           ) : null}
         </button>
@@ -78,7 +78,7 @@ export function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close navigation menu"
-          className="lg:hidden p-1.5 rounded-md text-[#525E6D] hover:bg-[#F0E4D2]/60"
+          className="lg:hidden kp-press p-1.5 rounded-md text-[#525E6D] hover:bg-[#F0E4D2]/60"
         >
           <X className="h-4 w-4" />
         </button>
@@ -86,6 +86,11 @@ export function Sidebar({
 
       {/* Navigation Links */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Main navigation">
+        {!collapsed ? (
+          <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#525E6D]/80">
+            Menu
+          </div>
+        ) : null}
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activePage === item.key;
@@ -98,12 +103,18 @@ export function Sidebar({
                 onCloseMobile();
               }}
               title={collapsed ? item.label : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+              className={`kp-press relative w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-[13px] font-medium transition-colors ${
                 active
-                  ? "bg-[#AACDDC]/35 text-[#1A2433] border border-[#88A5C3]/60"
+                  ? "bg-[#AACDDC]/32 text-[#1A2433] border border-[#88A5C3]/55 font-semibold"
                   : "text-[#525E6D] border border-transparent hover:bg-[#F0E4D2]/55 hover:text-[#1A2433]"
               } ${collapsed ? "justify-center px-2" : ""}`}
             >
+              {active && !collapsed ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#88A5C3]"
+                />
+              ) : null}
               <Icon
                 className={`h-4 w-4 shrink-0 ${active ? "text-[#1C2E40]" : "text-[#88A5C3]"}`}
               />
@@ -121,7 +132,7 @@ export function Sidebar({
             onSelectPage("observability");
             onCloseMobile();
           }}
-          className={`w-full rounded-md border border-[#D0C4B6] bg-[#F0E4D2]/45 hover:border-[#88A5C3] p-2.5 text-left transition ${
+          className={`kp-press w-full rounded-md border border-[#D0C4B6] bg-[#F0E4D2]/45 hover:border-[#88A5C3] p-2.5 text-left transition ${
             collapsed ? "flex justify-center" : ""
           }`}
           title="View live service health in Observability"
@@ -137,17 +148,17 @@ export function Sidebar({
                       : "bg-[#C65B55]"
                 }`}
               />
-              {!collapsed ? "Backend Mesh" : null}
+              {!collapsed ? "Server Status" : null}
             </span>
             {!collapsed ? (
               <span className="text-[11px] font-mono text-[#525E6D]">
-                {upCount}/{services.length} UP
+                {upCount}/{services.length} ON
               </span>
             ) : null}
           </div>
           {!collapsed ? (
             <p className="text-[11px] text-[#525E6D] mt-1">
-              Gateway · Ledger · Fraud
+              Payment · Ledger · Fraud
             </p>
           ) : null}
         </button>
@@ -157,16 +168,14 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 transition-all duration-200 ${
+        className={`hidden lg:block shrink-0 transition-[width] duration-200 ease-out ${
           collapsed ? "w-[72px]" : "w-64"
         }`}
       >
         <div className="sticky top-0 h-screen">{content}</div>
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
@@ -174,7 +183,7 @@ export function Sidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-10 w-64 max-w-[85vw] h-full">{content}</div>
+          <div className="relative z-10 w-64 max-w-[85vw] h-full animate-kp-fade">{content}</div>
         </div>
       ) : null}
     </>

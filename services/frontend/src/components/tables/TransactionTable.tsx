@@ -1,6 +1,6 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight } from "lucide-react";
 import { formatInr } from "../../services/api";
-import { TransactionRecord } from "../../types/kuberpay";
+import { SortDirection, SortField, TransactionRecord } from "../../types/kuberpay";
 import { StatusBadge } from "../ui/StatusBadge";
 
 interface TransactionTableProps {
@@ -8,6 +8,9 @@ interface TransactionTableProps {
   compact?: boolean;
   showTier?: boolean;
   showSettled?: boolean;
+  sortField?: SortField;
+  sortDirection?: SortDirection;
+  onSortChange?: (field: SortField) => void;
   onSelectRow: (tx: TransactionRecord) => void;
 }
 
@@ -16,26 +19,89 @@ export function TransactionTable({
   compact = false,
   showTier = true,
   showSettled = false,
+  sortField,
+  sortDirection,
+  onSortChange,
   onSelectRow,
 }: TransactionTableProps) {
   const cellPad = compact ? "py-2" : "py-3";
+
+  const renderSortIcon = (field: SortField) => {
+    if (!onSortChange) return null;
+    if (sortField !== field) {
+      return <ArrowUpDown className="h-3 w-3 text-[#525E6D]/60" />;
+    }
+    return sortDirection === "asc" ? (
+      <ArrowUp className="h-3 w-3 text-[#88A5C3]" />
+    ) : (
+      <ArrowDown className="h-3 w-3 text-[#88A5C3]" />
+    );
+  };
 
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-xs border-collapse">
         <thead>
           <tr className="border-b border-[#D0C4B6] bg-[#F0E4D2]/40 text-[#525E6D] uppercase tracking-wider text-[11px]">
-            <th className={`${cellPad} pl-4 pr-3 font-semibold`}>Reference</th>
-            <th className={`${cellPad} px-3 font-semibold`}>Merchant</th>
-            <th className={`${cellPad} px-3 font-semibold`}>Method</th>
-            {showTier ? <th className={`${cellPad} px-3 font-semibold`}>Tier</th> : null}
-            <th className={`${cellPad} px-3 font-semibold text-right`}>Charged</th>
+            <th className={`${cellPad} pl-4 pr-3 font-semibold`}>Payment ID</th>
+            <th className={`${cellPad} px-3 font-semibold`}>Shop &amp; Customer</th>
+            <th className={`${cellPad} px-3 font-semibold`}>Paid Via</th>
+            {showTier ? <th className={`${cellPad} px-3 font-semibold`}>Shop Size</th> : null}
+            <th className={`${cellPad} px-3 font-semibold text-right`}>
+              {onSortChange ? (
+                <button
+                  type="button"
+                  onClick={() => onSortChange("charged_inr")}
+                  className="inline-flex items-center gap-1 hover:text-[#1A2433] uppercase"
+                >
+                  Paid {renderSortIcon("charged_inr")}
+                </button>
+              ) : (
+                "Paid"
+              )}
+            </th>
             {showSettled ? (
-              <th className={`${cellPad} px-3 font-semibold text-right`}>Settled</th>
+              <th className={`${cellPad} px-3 font-semibold text-right`}>Saved</th>
             ) : null}
-            <th className={`${cellPad} px-3 font-semibold`}>Status</th>
-            <th className={`${cellPad} px-3 font-semibold text-right`}>Latency</th>
-            <th className={`${cellPad} pl-3 pr-4 font-semibold text-right`}>Time</th>
+            <th className={`${cellPad} px-3 font-semibold`}>
+              {onSortChange ? (
+                <button
+                  type="button"
+                  onClick={() => onSortChange("paymentStatus")}
+                  className="inline-flex items-center gap-1 hover:text-[#1A2433] uppercase"
+                >
+                  Result {renderSortIcon("paymentStatus")}
+                </button>
+              ) : (
+                "Result"
+              )}
+            </th>
+            <th className={`${cellPad} px-3 font-semibold text-right`}>
+              {onSortChange ? (
+                <button
+                  type="button"
+                  onClick={() => onSortChange("durationMs")}
+                  className="inline-flex items-center gap-1 hover:text-[#1A2433] uppercase"
+                >
+                  Speed {renderSortIcon("durationMs")}
+                </button>
+              ) : (
+                "Speed"
+              )}
+            </th>
+            <th className={`${cellPad} pl-3 pr-4 font-semibold text-right`}>
+              {onSortChange ? (
+                <button
+                  type="button"
+                  onClick={() => onSortChange("timestamp")}
+                  className="inline-flex items-center gap-1 hover:text-[#1A2433] uppercase"
+                >
+                  Time {renderSortIcon("timestamp")}
+                </button>
+              ) : (
+                "Time"
+              )}
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-[#D0C4B6]/60 bg-white">
@@ -51,12 +117,12 @@ export function TransactionTable({
 
             const statusLabel =
               row.paymentStatus === "success"
-                ? "200 OK"
+                ? "PAID OK"
                 : row.paymentStatus === "variance"
-                  ? "200 VARIANCE"
+                  ? "MISMATCH"
                   : row.paymentStatus === "pending"
-                    ? "PENDING"
-                    : `${row.statusCode || "ERR"} FAIL`;
+                    ? "WAITING"
+                    : `FAIL (${row.statusCode || "ERR"})`;
 
             return (
               <tr

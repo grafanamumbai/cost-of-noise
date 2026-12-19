@@ -1,29 +1,37 @@
 import { useState } from "react";
 import { formatInr } from "../../services/api";
+import { DEMO_7D_SERIES } from "../../services/demoData";
 import { VolumePoint } from "../../types/kuberpay";
+import { StatusBadge } from "../ui/StatusBadge";
+import { Tabs } from "../ui/Tabs";
 
 interface PaymentVolumeChartProps {
   data: VolumePoint[];
   hasLiveData: boolean;
 }
 
+type RangeTab = "intraday" | "7d";
+
 export function PaymentVolumeChart({ data, hasLiveData }: PaymentVolumeChartProps) {
+  const [range, setRange] = useState<RangeTab>("intraday");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const width = 640;
-  const height = 220;
+  const series = range === "intraday" ? data : DEMO_7D_SERIES;
+
+  const width = 660;
+  const height = 230;
   const padLeft = 56;
-  const padRight = 18;
-  const padTop = 18;
-  const padBottom = 30;
+  const padRight = 22;
+  const padTop = 20;
+  const padBottom = 32;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
-  const maxVal = Math.max(...data.map((d) => d.volumeInr), 10000);
+  const maxVal = Math.max(...series.map((d) => d.volumeInr), 10000);
   const yTicks = [0, 0.25, 0.5, 0.75, 1];
 
-  const points = data.map((d, idx) => {
-    const x = padLeft + (data.length === 1 ? plotW / 2 : (idx / (data.length - 1)) * plotW);
+  const points = series.map((d, idx) => {
+    const x = padLeft + (series.length === 1 ? plotW / 2 : (idx / (series.length - 1)) * plotW);
     const y = padTop + plotH - (d.volumeInr / maxVal) * plotH;
     return { x, y, ...d };
   });
@@ -40,26 +48,60 @@ export function PaymentVolumeChart({ data, hasLiveData }: PaymentVolumeChartProp
       : "";
 
   const activePoint = hoveredIdx !== null ? points[hoveredIdx] : points[points.length - 1];
+  const totalSeriesVolume = series.reduce((acc, p) => acc + p.volumeInr, 0);
 
   return (
-    <div className="bg-white border border-[#D0C4B6] rounded-lg p-5 flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <div className="kp-card p-5 flex flex-col gap-4 h-full">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-[#1A2433]">Payment Clearing Volume (INR)</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-[#1A2433]">Money Paid Over Time</h3>
+            <StatusBadge tone={hasLiveData && range === "intraday" ? "primary" : "neutral"}>
+              {hasLiveData && range === "intraday" ? "LIVE + DEMO" : "DEMO EXAMPLES"}
+            </StatusBadge>
+          </div>
           <p className="text-xs text-[#525E6D] mt-0.5">
-            {hasLiveData
-              ? "Demo session baseline paired with live POST /api/pay bucket"
-              : "Demo session baseline — submit live payments to append live clearing volume"}
+            Total in view:{" "}
+            <span className="font-mono font-semibold text-[#1A2433]">
+              {formatInr(totalSeriesVolume)}
+            </span>
           </p>
         </div>
+
+        <Tabs
+          value={range}
+          onChange={(next) => {
+            setRange(next);
+            setHoveredIdx(null);
+          }}
+          items={[
+            { key: "intraday", label: "Today" },
+            { key: "7d", label: "This Week" },
+          ]}
+        />
+      </div>
+
+      {/* Legend + Active Readout */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-md border border-[#D0C4B6]/70 bg-[#F0E4D2]/30 text-xs">
+        <div className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 text-[#525E6D]">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#88A5C3]" />
+            Money Paid (INR)
+          </span>
+          {hasLiveData && range === "intraday" ? (
+            <span className="inline-flex items-center gap-1.5 text-[#525E6D]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#27845D]" />
+              Your Live Payments
+            </span>
+          ) : null}
+        </div>
         {activePoint ? (
-          <div className="text-right">
-            <div className="text-xs font-mono font-semibold text-[#1A2433] tabular-nums">
-              {formatInr(activePoint.volumeInr)}
-            </div>
-            <div className="text-[11px] text-[#525E6D]">
-              {activePoint.label} · {activePoint.txCount} tx ({activePoint.failedCount} failed)
-            </div>
+          <div className="font-mono text-[11px] text-[#1A2433] tabular-nums">
+            <span className="text-[#525E6D] mr-2">{activePoint.label}</span>
+            <span className="font-semibold">{formatInr(activePoint.volumeInr)}</span>
+            <span className="text-[#525E6D] ml-2">
+              · {activePoint.txCount} payments ({activePoint.failedCount} failed)
+            </span>
           </div>
         ) : null}
       </div>
@@ -67,11 +109,10 @@ export function PaymentVolumeChart({ data, hasLiveData }: PaymentVolumeChartProp
       <div className="w-full overflow-x-auto">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto min-w-[420px]"
+          className="w-full h-auto min-w-[380px]"
           role="img"
-          aria-label="Payment volume chart"
+          aria-label="Payment volume trend chart"
         >
-          {/* Horizontal grid lines */}
           {yTicks.map((ratio) => {
             const y = padTop + plotH - ratio * plotH;
             const val = Math.round((maxVal * ratio) / 1000);
@@ -98,10 +139,8 @@ export function PaymentVolumeChart({ data, hasLiveData }: PaymentVolumeChartProp
             );
           })}
 
-          {/* Area Fill */}
-          {areaPath ? <path d={areaPath} fill="#AACDDC" fillOpacity={0.32} /> : null}
+          {areaPath ? <path d={areaPath} fill="#AACDDC" fillOpacity={0.34} /> : null}
 
-          {/* Primary Line */}
           {linePath ? (
             <path
               d={linePath}
@@ -113,9 +152,9 @@ export function PaymentVolumeChart({ data, hasLiveData }: PaymentVolumeChartProp
             />
           ) : null}
 
-          {/* Interactive Data Points */}
           {points.map((pt, idx) => {
             const isHovered = hoveredIdx === idx;
+            const isLiveBucket = pt.label === "Live";
             return (
               <g
                 key={pt.label}
@@ -123,13 +162,7 @@ export function PaymentVolumeChart({ data, hasLiveData }: PaymentVolumeChartProp
                 onMouseLeave={() => setHoveredIdx(null)}
                 className="cursor-pointer"
               >
-                <rect
-                  x={pt.x - 18}
-                  y={padTop}
-                  width={36}
-                  height={plotH + 22}
-                  fill="transparent"
-                />
+                <rect x={pt.x - 20} y={padTop} width={40} height={plotH + 24} fill="transparent" />
                 {isHovered ? (
                   <line
                     x1={pt.x}
@@ -143,9 +176,9 @@ export function PaymentVolumeChart({ data, hasLiveData }: PaymentVolumeChartProp
                 <circle
                   cx={pt.x}
                   cy={pt.y}
-                  r={isHovered ? 5 : 3.5}
-                  fill={pt.label === "Live" ? "#27845D" : "#FFFFFF"}
-                  stroke={pt.label === "Live" ? "#27845D" : "#88A5C3"}
+                  r={isHovered ? 5.5 : 3.5}
+                  fill={isLiveBucket ? "#27845D" : "#FFFFFF"}
+                  stroke={isLiveBucket ? "#27845D" : "#88A5C3"}
                   strokeWidth={2}
                 />
                 <text

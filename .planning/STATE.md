@@ -16,14 +16,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-19)
 
 **Core value:** Cut observability ingestion costs (metric active series, log bytes/sec, trace spans/sec, and alert noise) without blinding incident detection across `503` outages, slow settlements, fraud timeouts, and silent HTTP `200` settlement mismatches.
-**Current focus:** Phase 5 KuberPay Frontend implemented (`npm run build` verified) — ready for live browser/Docker testing and Phase 6 Grafana dashboard integration with Sanshrey.
+**Current focus:** Full KuberPay backend APIs, Nginx/Vite proxies, and frontend integration completed and verified live across all 10 Docker containers (`http://localhost:8080`); ready for Sanshrey's Alloy/Grafana optimization patch review and Chrome remote-debugging UI walkthrough.
 
 ## Current Position
 
-Phase: 5 of 7 implemented (Samyak Frontend Track) / Phase 1 of 7 pending (Sanshrey Observability Track)
-Plan: 2 of 2 in Phase 5 implemented (build verified; browser E2E pending)
-Status: Phase 5 implemented; awaiting live Docker stack + Chrome verification & Sanshrey Grafana dashboards for Phase 6
-Last activity: 2026-12-19 — Implemented complete KuberPay 7-page frontend (`Overview`, `Payments`, `Transactions`, `Fraud Detection`, `Settlements`, `Observability`, `Settings`), passed `tsc -b && vite build`.
+Phase: 6 of 7 in progress (Backend + Frontend Integration & Live 10-Container Stack Verified)
+Plan: 2 of 2 in Phase 5 completed; Phase 6 integration active (awaiting Sanshrey's `telemetry/` merge & `GF_SECURITY_ALLOW_EMBEDDING=true`)
+Status: Live Docker Compose stack (`http://localhost:8080`) running healthy; all backend `pytest` (`6/6`), frontend contract tests (`6/6`), `tsc -b && vite build`, fault replay, and live HTTP E2E flows passed.
+Last activity: 2026-12-19 — Completed backend read/reconciliation/fraud-case APIs, updated Nginx/Vite proxies, wired frontend live sync, built/started all 10 Docker containers, verified live fault replay + Prometheus/Loki/Tempo telemetry, and prepared `.planning/coordination/telemetry-optimization.patch` for Sanshrey.
 
 Progress: [██░░░░░░░░] 22%
 
@@ -74,6 +74,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-19 13:10
-Stopped at: Completed Phase 5 frontend implementation & Vite/TypeScript build verification (see .planning/phases/05-kuberpay-frontend/05-SUMMARY.md)
+Last session: 2026-12-19 14:15
+Stopped at: Live 10-container stack running on :8080; backend & frontend tests + live E2E HTTP suite passed; telemetry optimization & Grafana embedding patch saved under .planning/coordination/ for Sanshrey (not committed/pushed per user instruction)
 Resume file: None
