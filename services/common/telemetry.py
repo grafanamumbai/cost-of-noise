@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import socket
 import threading
 import time
@@ -21,6 +22,7 @@ from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.trace import Status, StatusCode
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
     Counter,
@@ -39,6 +41,30 @@ ALLOWED_ENDPOINTS = frozenset({"/pay", "/ledger/record", "/fraud/score", "/healt
 ALLOWED_CORRIDORS = frozenset({"upi_collect", "upi_qr", "imps", "card_3ds", "none"})
 ALLOWED_MERCHANT_TIERS = frozenset({"retail", "enterprise", "smb", "standard", "none"})
 ALLOWED_STATUS_CODES = frozenset({"200", "201", "204", "400", "401", "403", "404", "422", "429", "500", "502", "503", "504"})
+ALLOWED_SETTLEMENT_STATUSES = frozenset({"matched", "mismatch"})
+
+# Source-level PII redaction patterns (BUG-06). Applied before stdout AND OTLP export.
+_RE_EMAIL_KV = re.compile(r"email=[^\s\"\\]+")
+_RE_EMAIL_BARE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_RE_CARD_LAST4 = re.compile(r"card_last4=\d{4}")
+_RE_USER_ID = re.compile(r"user_id=[^\s\"\\]+")
+
+
+def sanitize_pii(message: str) -> str:
+    """Redact emails, card last-4 metadata, and user_ids while preserving trace_id/tx_id."""
+    msg = _RE_EMAIL_KV.sub("email=[REDACTED_EMAIL]", message)
+    msg = _RE_EMAIL_BARE.sub("[REDACTED_EMAIL]", msg)
+    msg = _RE_CARD_LAST4.sub("card_last4=[REDACTED_CARD]", msg)
+    msg = _RE_USER_ID.sub("user_id=[REDACTED_USER]", msg)
+    return msg
+
+
+def mark_span_error(span: trace.Span, status_code: int, description: str) -> None:
+    """Record semantic HTTP status and OTel StatusCode.ERROR on a failing span (BUG-13)."""
+    span.set_attribute("error", True)
+    span.set_attribute("http.status_code", int(status_code))
+    span.set_attribute("http.response.status_code", int(status_code))
+    span.set_status(Status(StatusCode.ERROR, description))
 
 
 def _bound_label(value: str | None, allowed: frozenset[str], default: str = "other") -> str:
@@ -69,6 +95,10 @@ def sanitize_status_code(status_code: int) -> str:
     return code if code in ALLOWED_STATUS_CODES else "other"
 
 
+def sanitize_settlement_status(settlement_status: str | None) -> str:
+    return _bound_label(settlement_status, ALLOWED_SETTLEMENT_STATUSES, default="matched")
+
+
 # Optimized bounded-cardinality metrics (Phase 2: removed user_id, tx_id, request_id, instance_ip).
 FINTECH_REQUESTS_TOTAL = Counter(
     "fintech_http_requests_total",
@@ -78,15 +108,21 @@ FINTECH_REQUESTS_TOTAL = Counter(
 
 FINTECH_PAYMENT_VOLUME_INR = Counter(
     "fintech_payment_volume_inr_total",
-    "Payment volume in INR (bounded business labels)",
+    "Attempted charged payment volume in INR by status (bounded business labels; ok vs error)",
     ["service", "status", "corridor", "merchant_tier"],
+)
+
+FINTECH_SETTLED_VOLUME_INR = Counter(
+    "fintech_settled_volume_inr_total",
+    "Actual ledger-settled payment volume in INR for completed HTTP 200 payments only",
+    ["service", "corridor", "merchant_tier", "settlement_status"],
 )
 
 FINTECH_REQUEST_DURATION_SECONDS = Histogram(
     "fintech_request_duration_seconds",
-    "Request duration in seconds",
+    "Request duration in seconds (explicit 0.8s bucket for >800ms SLA tracking)",
     ["service", "endpoint", "status"],
-    buckets=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0),
+    buckets=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 0.8, 1.0, 2.5, 5.0),
 )
 
 FINTECH_SILENT_MISMATCH_TOTAL = Counter(
@@ -124,6 +160,20 @@ class _TraceJsonFilter(logging.Filter):
         return True
 
 
+class _PiiSanitizeFilter(logging.Filter):
+    """Sanitize PII at source before logs reach stdout or OTLP exporters (BUG-06)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            rendered = record.getMessage()
+            record.msg = sanitize_pii(rendered)
+            record.args = ()
+        except Exception:
+            # Never break logging if a third-party record has unusual formatting.
+            pass
+        return True
+
+
 def setup_telemetry(app: FastAPI, service_name: str) -> logging.Logger:
     """Configure OTel tracing, OTLP logs, and Prometheus /metrics for a service."""
     global _HTTPX_INSTRUMENTED
@@ -149,8 +199,11 @@ def setup_telemetry(app: FastAPI, service_name: str) -> logging.Logger:
     logger.setLevel(logging.DEBUG)
     logger.handlers.clear()
 
+    # Keep container stdout focused on INFO+ (reduces repetitive DEBUG stdout noise — BUG-05)
+    # while OTLP handler still ships DEBUG so Alloy's loki.process actively filters it (no cheating).
+    stdout_level = getattr(logging, os.getenv("STDOUT_LOG_LEVEL", "INFO").upper(), logging.INFO)
     stream_handler = logging.StreamHandler()
-    stream_handler.setLevel(logging.DEBUG)
+    stream_handler.setLevel(stdout_level)
     stream_handler.setFormatter(
         logging.Formatter(
             "%(asctime)s %(levelname)s service=%(service_name)s "
@@ -158,10 +211,12 @@ def setup_telemetry(app: FastAPI, service_name: str) -> logging.Logger:
         )
     )
     stream_handler.addFilter(_TraceJsonFilter(service_name))
+    stream_handler.addFilter(_PiiSanitizeFilter())
     logger.addHandler(stream_handler)
 
     otel_handler = LoggingHandler(level=logging.DEBUG, logger_provider=logger_provider)
     otel_handler.addFilter(_TraceJsonFilter(service_name))
+    otel_handler.addFilter(_PiiSanitizeFilter())
     logger.addHandler(otel_handler)
     logger.propagate = False
 
@@ -249,6 +304,25 @@ def record_high_cardinality_metric(
             corridor=safe_corridor,
             merchant_tier=safe_tier,
         ).inc(amount_inr)
+
+
+def record_settled_volume_inr(
+    *,
+    service: str,
+    corridor: str,
+    merchant_tier: str,
+    settled_amount_inr: float,
+    mismatch: bool = False,
+) -> None:
+    """Record actual ledger-settled INR volume for completed HTTP 200 payments (BUG-12)."""
+    if settled_amount_inr <= 0:
+        return
+    FINTECH_SETTLED_VOLUME_INR.labels(
+        service=sanitize_service(service),
+        corridor=sanitize_corridor(corridor),
+        merchant_tier=sanitize_merchant_tier(merchant_tier),
+        settlement_status=sanitize_settlement_status("mismatch" if mismatch else "matched"),
+    ).inc(settled_amount_inr)
 
 
 def emit_noisy_request_logs(

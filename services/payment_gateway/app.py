@@ -18,7 +18,9 @@ from services.common.telemetry import (
     FINTECH_ACTIVE_FAULT_GAUGE,
     FINTECH_SILENT_MISMATCH_TOTAL,
     emit_noisy_request_logs,
+    mark_span_error,
     record_high_cardinality_metric,
+    record_settled_volume_inr,
     sanitize_corridor,
     setup_telemetry,
     start_debug_heartbeat,
@@ -114,6 +116,7 @@ async def process_payment(req: PayRequest) -> dict[str, object]:
                 )
                 if fraud_resp.status_code >= 500:
                     status_code = 502
+                    mark_span_error(span, 502, "fraud check unavailable")
                     raise HTTPException(status_code=502, detail="fraud check unavailable")
 
                 fraud_data = fraud_resp.json()
@@ -121,7 +124,7 @@ async def process_payment(req: PayRequest) -> dict[str, object]:
 
                 if mode == "gateway_503" and random.random() < 0.65:
                     status_code = 503
-                    span.set_attribute("error", True)
+                    mark_span_error(span, 503, "acquiring bank unavailable")
                     log.error(
                         "payment_gateway_rejected tx_id=%s amount_inr=%.2f reason=upstream_bank_503",
                         tx_id,
@@ -163,7 +166,17 @@ async def process_payment(req: PayRequest) -> dict[str, object]:
                 )
                 if ledger_resp.status_code >= 500:
                     status_code = 503
+                    mark_span_error(span, 503, "ledger post failed")
                     raise HTTPException(status_code=503, detail="ledger post failed")
+
+                # BUG-12: Record actual ledger-settled INR only after successful HTTP 200 commit.
+                record_settled_volume_inr(
+                    service=SERVICE_NAME,
+                    corridor=req.corridor,
+                    merchant_tier=req.merchant_tier,
+                    settled_amount_inr=settled_amount,
+                    mismatch=(mode == "silent_mismatch"),
+                )
 
                 log.info(
                     "payment_completed tx_id=%s corridor=%s charged_inr=%.2f settled_inr=%.2f",
@@ -183,7 +196,7 @@ async def process_payment(req: PayRequest) -> dict[str, object]:
             raise
         except httpx.HTTPError as exc:
             status_code = 504
-            span.set_attribute("error", True)
+            mark_span_error(span, 504, f"downstream error: {type(exc).__name__}")
             log.error("downstream_http_error tx_id=%s error=%s", tx_id, type(exc).__name__)
             raise HTTPException(status_code=504, detail=f"downstream error: {type(exc).__name__}")
         finally:
