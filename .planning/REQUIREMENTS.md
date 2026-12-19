@@ -27,11 +27,11 @@
 
 ### Deliverable 3: Trace Optimization (TRAC)
 
-- [ ] **TRAC-01**: `otelcol.connector.spanmetrics` derives RED metrics with `trace_id` exemplars *before* trace sampling so latency & error rates remain exact
-- [ ] **TRAC-02**: `/health` (and `/metrics`) spans are dropped before Tempo ingestion
-- [ ] **TRAC-03**: `otelcol.processor.tail_sampling` samples routine healthy `200` payments down to 5–10% while keeping Alloy memory within `256m`
-- [ ] **TRAC-04**: 100% of critical traces are retained: errors (`5xx` / span ERROR status), slow traces (`>800ms`), high-value `INR` payments, and `silent_mismatch` / `ledger_mismatch` traces
-- [ ] **TRAC-05**: Measured Before vs. After spans/sec ingested by Tempo documented
+- [x] **TRAC-01**: `otelcol.connector.spanmetrics` derives RED metrics with `trace_id` exemplars *before* trace sampling so latency & error rates remain exact
+- [x] **TRAC-02**: `/health` (and `/metrics`) spans are dropped before Tempo ingestion
+- [x] **TRAC-03**: `otelcol.processor.tail_sampling` samples routine healthy `200` payments down to 5–10% while keeping Alloy memory within `256m`
+- [x] **TRAC-04**: 100% of critical traces are retained: errors (`5xx` / span ERROR status), slow traces (`>800ms`), high-value `INR` payments, and `silent_mismatch` / `ledger_mismatch` traces
+- [x] **TRAC-05**: Measured Before vs. After spans/sec ingested by Tempo documented
 
 ### Deliverable 4: Alerting (ALRT)
 
@@ -88,11 +88,11 @@
 | LOGS-02 | Phase 3 | Complete (2026-12-19) |
 | LOGS-03 | Phase 3 | Complete (2026-12-19) |
 | LOGS-04 | Phase 3 | Complete (2026-12-19) |
-| TRAC-01 | Phase 4 | Pending |
-| TRAC-02 | Phase 4 | Pending |
-| TRAC-03 | Phase 4 | Pending |
-| TRAC-04 | Phase 4 | Pending |
-| TRAC-05 | Phase 4 | Pending |
+| TRAC-01 | Phase 4 | Complete (2026-12-19) |
+| TRAC-02 | Phase 4 | Complete (2026-12-19) |
+| TRAC-03 | Phase 4 | Complete (2026-12-19) |
+| TRAC-04 | Phase 4 | Complete (2026-12-19) |
+| TRAC-05 | Phase 4 | Complete (2026-12-19) |
 | ALRT-01 | Phase 5 | Pending |
 | ALRT-02 | Phase 5 | Pending |
 | ALRT-03 | Phase 5 | Pending |

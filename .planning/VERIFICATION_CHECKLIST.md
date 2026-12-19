@@ -31,15 +31,15 @@
 - [x] Before vs. After Loki bytes/sec & lines/sec saved (`-76.34%` bytes, `-75.91%` lines in `.planning/evidence/phase-3/`)
 
 ## Phase 4 — Trace Optimization (Deliverable 3)
-- [ ] `spanmetrics` RED metrics appear in Prometheus with `trace_id` exemplars
-- [ ] `/health` (and `/metrics`) spans = `0` in Tempo
-- [ ] Routine HTTP `200` `/pay` traces sampled at `5–10%`
-- [ ] `100%` of `5xx` (`502`/`503`/`504`) traces retained during replay
-- [ ] `100%` of slow traces (`>800ms`) retained during `slow_settlement` replay
-- [ ] `100%` of high-value `INR` payment traces retained
-- [ ] `100%` of `silent_mismatch` / `ledger_mismatch` traces retained
-- [ ] Alloy RSS memory remains `< 256 MiB`
-- [ ] Before vs. After spans/sec saved
+- [x] `spanmetrics` RED metrics appear in Prometheus with `trace_id` exemplars (`1,714` call + `7,688` bucket exemplars; RPS `1.2035` vs `1.2069`, P95 `97.96` vs `97.82 ms`)
+- [x] `/health` (and `/metrics`) spans = `0` in Tempo (`1,176 → 0`, `96 → 0`)
+- [x] Routine HTTP `200` `/pay` traces sampled at `5–10%` (`31/392 = 7.91%`)
+- [x] `100%` of `5xx` (`502`/`503`/`504`) traces retained during replay (`40/40`)
+- [x] `100%` of slow traces (`>800ms`) retained during `slow_settlement` replay (`29` retained)
+- [x] `100%` of high-value `INR` payment traces retained (`32/32` normal, `11` replay)
+- [x] `100%` of `silent_mismatch` / `ledger_mismatch` traces retained (`42/42`)
+- [x] Alloy memory remains `< 256 MiB` (`175.2 MiB / 256 MiB`)
+- [x] Before vs. After spans/sec saved (`-90.74%` spans/s, `-96.61%` traces in `.planning/evidence/phase-4/`)
 
 ## Phase 5 — Alerting (Deliverable 4)
 - [ ] Legacy noisy/duplicate rules in `noisy-alerts.yaml` removed/replaced
