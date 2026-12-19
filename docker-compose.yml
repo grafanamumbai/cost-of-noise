@@ -10,6 +10,11 @@ services:
       - /etc/alloy/config.alloy
     volumes:
       - ./telemetry/alloy:/etc/alloy
+    environment:
+      # Grafana Cloud OTLP HTTP credentials (injected strictly into Alloy only — never frontend or app services).
+      GRAFANA_CLOUD_OTLP_ENDPOINT: ${GRAFANA_CLOUD_OTLP_ENDPOINT:-}
+      GRAFANA_CLOUD_OTLP_USERNAME: ${GRAFANA_CLOUD_OTLP_USERNAME:-}
+      GRAFANA_CLOUD_TOKEN: ${GRAFANA_CLOUD_TOKEN:-}
     ports:
       - "4317:4317"
       - "4318:4318"

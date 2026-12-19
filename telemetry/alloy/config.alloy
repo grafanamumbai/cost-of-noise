@@ -58,7 +58,115 @@ prometheus.relabel "fintech_metrics_guard" {
     action        = "drop"
   }
 
-  forward_to = [prometheus.remote_write.local.receiver]
+  forward_to = [
+    prometheus.remote_write.local.receiver,
+    otelcol.receiver.prometheus.cloud_metrics.receiver,
+  ]
+}
+
+// ==============================================================================
+// GRAFANA CLOUD DUAL-EXPORT (unified OTLP HTTP — preserves local stack 100%)
+// Credentials come strictly from Alloy container env vars (never hardcoded).
+// ==============================================================================
+otelcol.auth.basic "grafana_cloud" {
+  username = sys.env("GRAFANA_CLOUD_OTLP_USERNAME")
+  password = sys.env("GRAFANA_CLOUD_TOKEN")
+}
+
+otelcol.exporter.otlphttp "grafana_cloud" {
+  client {
+    endpoint = sys.env("GRAFANA_CLOUD_OTLP_ENDPOINT")
+    auth     = otelcol.auth.basic.grafana_cloud.handler
+  }
+}
+
+// Convert optimized bounded fintech_* metrics + minimal collector self-metrics -> OTLP -> Cloud.
+otelcol.receiver.prometheus "cloud_metrics" {
+  output {
+    metrics = [otelcol.processor.batch.cloud_metrics.input]
+  }
+}
+
+prometheus.scrape "alloy_self_cloud" {
+  targets = [
+    { "__address__" = "127.0.0.1:12345", "job" = "alloy" },
+  ]
+  scrape_interval = "15s"
+  forward_to      = [prometheus.relabel.alloy_self_cloud_filter.receiver]
+}
+
+prometheus.relabel "alloy_self_cloud_filter" {
+  rule {
+    source_labels = ["__name__"]
+    regex         = "(otelcol_receiver_accepted_spans_total|otelcol_exporter_sent_spans_total|otelcol_exporter_send_failed_spans_total|otelcol_processor_tail_sampling_count_traces_sampled_total|loki_process_dropped_lines_total|process_resident_memory_bytes)"
+    action        = "keep"
+  }
+  forward_to = [otelcol.receiver.prometheus.cloud_metrics.receiver]
+}
+
+prometheus.scrape "local_prom_tsdb_cloud" {
+  targets = [
+    { "__address__" = "prometheus:9090", "job" = "local-prometheus" },
+  ]
+  scrape_interval = "15s"
+  forward_to      = [prometheus.relabel.local_prom_tsdb_cloud_filter.receiver]
+}
+
+prometheus.relabel "local_prom_tsdb_cloud_filter" {
+  rule {
+    source_labels = ["__name__"]
+    regex         = "(prometheus_tsdb_head_series|prometheus_tsdb_head_samples_appended_total)"
+    action        = "keep"
+  }
+  forward_to = [otelcol.receiver.prometheus.cloud_metrics.receiver]
+}
+
+otelcol.processor.batch "cloud_metrics" {
+  send_batch_size = 512
+  timeout         = "5s"
+  output {
+    metrics = [otelcol.exporter.otlphttp.grafana_cloud.input]
+  }
+}
+
+// Mirror Phase 3 log optimization & PII redaction on the OTLP -> Grafana Cloud log branch
+// so Cloud Loki NEVER receives raw DEBUG heartbeats, /health probes, or customer PII.
+otelcol.processor.filter "cloud_logs_guard" {
+  error_mode = "ignore"
+  logs {
+    log_record = [
+      `severity_text == "DEBUG"`,
+      `IsMatch(body, "heartbeat_ok")`,
+      `IsMatch(body, "health_probe")`,
+    ]
+  }
+  output {
+    logs = [otelcol.processor.transform.cloud_logs_redact.input]
+  }
+}
+
+otelcol.processor.transform "cloud_logs_redact" {
+  error_mode = "ignore"
+  log_statements {
+    context = "log"
+    statements = [
+      `replace_pattern(body, "email=[^\\s\"\\\\]+", "email=[REDACTED_EMAIL]")`,
+      `replace_pattern(body, "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}", "[REDACTED_EMAIL]")`,
+      `replace_pattern(body, "card_last4=[0-9]{4}", "card_last4=[REDACTED_CARD]")`,
+      `replace_pattern(body, "user_id=[^\\s\"\\\\]+", "user_id=[REDACTED_USER]")`,
+    ]
+  }
+  output {
+    logs = [otelcol.processor.batch.cloud_logs.input]
+  }
+}
+
+otelcol.processor.batch "cloud_logs" {
+  send_batch_size = 512
+  timeout         = "2s"
+  output {
+    logs = [otelcol.exporter.otlphttp.grafana_cloud.input]
+  }
 }
 
 prometheus.remote_write "local" {
@@ -141,7 +249,11 @@ otelcol.connector.spanmetrics "default" {
     enabled = true
   }
   output {
-    metrics = [otelcol.exporter.prometheus.spanmetrics.input]
+    // Local Prometheus receives via otelcol.exporter.prometheus; Cloud receives via OTLP HTTP (no duplicate local write!).
+    metrics = [
+      otelcol.exporter.prometheus.spanmetrics.input,
+      otelcol.processor.batch.cloud_metrics.input,
+    ]
   }
 }
 
@@ -250,8 +362,16 @@ otelcol.processor.batch "default" {
   send_batch_size = 512
   timeout         = "2s"
   output {
-    traces = [otelcol.exporter.otlp.tempo.input]
-    logs   = [otelcol.exporter.loki.default.input]
+    // Already filtered (/health, /metrics dropped), high-value tagged, and tail-sampled (8% routine, 100% critical).
+    traces = [
+      otelcol.exporter.otlp.tempo.input,
+      otelcol.exporter.otlphttp.grafana_cloud.input,
+    ]
+    // Local Loki branch uses loki.process.fintech_log_guard; Cloud branch uses cloud_logs_guard + cloud_logs_redact.
+    logs = [
+      otelcol.exporter.loki.default.input,
+      otelcol.processor.filter.cloud_logs_guard.input,
+    ]
   }
 }
 
