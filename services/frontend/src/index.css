@@ -1,8 +1,58 @@
 @import "tailwindcss";
 
+:root {
+  --primary: #88A5C3;
+  --secondary: #AACDDC;
+  --cream: #F0E4D2;
+  --taupe: #D0C4B6;
+  --white: #FFFFFF;
+
+  --success: #27845D;
+  --warning: #C58B3C;
+  --error: #C65B55;
+
+  --ink: #1A2433;
+  --ink-muted: #525E6D;
+  --primary-hover: #7191B2;
+  --primary-ink: #1C2E40;
+}
+
 @layer base {
+  html,
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--cream);
+    color: var(--ink);
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
   button:not(:disabled),
   a[href] {
     cursor: pointer;
   }
 }
+
+/* Subtle custom scrollbar matching warm taupe/cream surfaces */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D0C4B6;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #88A5C3;
+}
+

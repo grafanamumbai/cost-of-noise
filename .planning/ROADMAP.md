@@ -14,7 +14,7 @@ KuberPay transforms the over-instrumented Track 2 *Cost of Noise* starter reposi
 - [ ] **Phase 2: Log Filtering & PII Redaction** (Owner: Sanshrey) — Drop `DEBUG` heartbeats and `/health` log noise, redact customer PII, and preserve `WARN`/`ERROR` + `SILENT_SETTLEMENT_MISMATCH` correlation.
 - [ ] **Phase 3: Metric-First Pipeline & Tail-Based Trace Sampling** (Owner: Sanshrey) — Add `spanmetrics` before sampling, drop `/health` spans, and retain 100% of error, slow, high-value, and `silent_mismatch` traces.
 - [ ] **Phase 4: Alert Noise Cleanup, Symptom Alerts & Dashboards** (Owner: Sanshrey) — Silence flapping legacy alerts, add symptom-based Unified Alerting rules, and provision Cost-of-Noise & Fintech dashboards.
-- [ ] **Phase 5: KuberPay Minimal Fintech SaaS Frontend** (Owner: Samyak) — Build the complete KuberPay frontend (`Payments`, `Transactions`, `Fraud Detection`, `Settlements`) adhering to `.planning/research/DESIGN.md`.
+- [x] **Phase 5: KuberPay Minimal Fintech SaaS Frontend** (Owner: Samyak) — Build the complete KuberPay frontend (`Payments`, `Transactions`, `Fraud Detection`, `Settlements`) adhering to `.planning/research/DESIGN.md`.
 - [ ] **Phase 6: Grafana Website Integration & Docker Coordination** (Owner: Samyak + Shared) — Integrate live Grafana dashboards into the KuberPay UI and coordinate Docker Compose embedding/provisioning settings.
 - [ ] **Phase 7: Grafana MCP & Live Fault Replay Verification** (Owner: Sanshrey + Shared) — Verify `mcp-grafana` live diagnostics, document Before vs. After savings, and pass live fault replay with zero blind spots.
 
@@ -90,8 +90,8 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 05-01: Establish KuberPay design tokens (`index.css`), modular navigation shell, and shared state/API layer (`services/frontend/src/`).
-- [ ] 05-02: Implement Payments, Transactions, Fraud Detection, and Settlements interfaces.
+- [x] 05-01: Establish KuberPay design tokens (`index.css`), modular navigation shell, and shared state/API layer (`services/frontend/src/`).
+- [x] 05-02: Implement Payments, Transactions, Fraud Detection, and Settlements interfaces (plus Overview, Observability standby container, and Settings).
 
 ### Phase 6: Grafana Website Integration & Docker Coordination
 **Owner**: Samyak + Shared
@@ -133,6 +133,6 @@ Sanshrey's observability track (`1 → 2 → 3 → 4`) and Samyak's frontend tra
 | 2. Log Filtering & PII Redaction | Sanshrey | 0/1 | Not started | - |
 | 3. Metric-First Pipeline & Tail-Based Trace Sampling | Sanshrey | 0/1 | Not started | - |
 | 4. Alert Noise Cleanup, Symptom Alerts & Dashboards | Sanshrey | 0/2 | Not started | - |
-| 5. KuberPay Minimal Fintech SaaS Frontend | Samyak | 0/2 | Not started | - |
+| 5. KuberPay Minimal Fintech SaaS Frontend | Samyak | 2/2 | Implemented (build verified; live E2E pending) | 2026-12-19 |
 | 6. Grafana Website Integration & Docker Coordination | Samyak + Shared | 0/1 | Not started | - |
 | 7. Grafana MCP & Live Fault Replay Verification | Sanshrey + Shared | 0/1 | Not started | - |

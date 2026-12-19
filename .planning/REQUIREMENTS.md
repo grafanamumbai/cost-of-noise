@@ -51,15 +51,15 @@ Requirements for hackathon v1 delivery. Each requirement maps to a roadmap phase
 
 ### KuberPay Website Frontend & Grafana Integration (Owner: Samyak)
 
-- [ ] **FEUI-01**: Implement KuberPay design system and responsive minimal fintech SaaS shell in `services/frontend/` matching `.planning/research/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`).
+- [x] **FEUI-01**: Implement KuberPay design system and responsive minimal fintech SaaS shell in `services/frontend/` matching `.planning/research/DESIGN.md` (`#88A5C3`, `#AACDDC`, `#F0E4D2`, `#D0C4B6`, `#FFFFFF`, inspired by `https://capablverse.vercel.app/`).
   - *Acceptance Criteria:* All views use the documented palette and typography tokens, pass `npm run build` (`tsc -b && vite build`) with zero TypeScript errors, and serve cleanly via Nginx `:8080`.
-- [ ] **FEUI-02**: Build **Payments Interface** supporting invoice presets, corridor selection (`upi_collect`, `upi_qr`, `imps`, `card_3ds`), merchant tier, single & batch payment execution against `POST /api/pay`, and live clearing receipt.
+- [x] **FEUI-02**: Build **Payments Interface** supporting invoice presets, corridor selection (`upi_collect`, `upi_qr`, `imps`, `card_3ds`), merchant tier, single & batch payment execution against `POST /api/pay`, and live clearing receipt.
   - *Acceptance Criteria:* User can submit single and 5-tx batch payments, copy `tx_id`, and view HTTP status, latency, and variance feedback in real time.
-- [ ] **FEUI-03**: Build **Transactions Interface** displaying filterable/searchable transaction activity, status outcomes (`200 OK`, `200 VARIANCE`, `5xx`), corridor/tier metadata, and `tx_id` inspection.
+- [x] **FEUI-03**: Build **Transactions Interface** displaying filterable/searchable transaction activity, status outcomes (`200 OK`, `200 VARIANCE`, `5xx`), corridor/tier metadata, and `tx_id` inspection.
   - *Acceptance Criteria:* User can filter transactions by status/corridor/search term and inspect per-transaction authorization and clearing telemetry.
-- [ ] **FEUI-04**: Build **Fraud Detection Interface** surfacing risk evaluation flow (`fraud-check` `:8013` health, risk score indicators, timeout/decline visibility, and high-value transaction flagging).
+- [x] **FEUI-04**: Build **Fraud Detection Interface** surfacing risk evaluation flow (`fraud-check` `:8013` health, risk score indicators, timeout/decline visibility, and high-value transaction flagging).
   - *Acceptance Criteria:* User can monitor `fraud-check` service health, inspect risk/decline behavior during normal and `fraud_timeout` states, and trace flagged payments.
-- [ ] **FEUI-05**: Build **Settlements Interface** highlighting double-entry clearing (`charged_inr` vs `settled_inr`), clearing delta, silent mismatch (`HTTP 200` discrepancy) alerts, and ledger journal reconciliation.
+- [x] **FEUI-05**: Build **Settlements Interface** highlighting double-entry clearing (`charged_inr` vs `settled_inr`), clearing delta, silent mismatch (`HTTP 200` discrepancy) alerts, and ledger journal reconciliation.
   - *Acceptance Criteria:* Silent mismatches (`charged_inr != settled_inr` on `HTTP 200`) are visually highlighted with variance totals and `tx_id` correlation hints.
 - [ ] **FEUI-06**: Integrate **Grafana Dashboards** directly into the KuberPay website (embedded panels/kiosk views and deep-links to Grafana `:3000` / Explore / Alerting) without exposing unauthenticated `/admin/*` or `/metrics` endpoints on Nginx.
   - *Acceptance Criteria:* Website displays live Grafana observability panels/views (with graceful fallback if Grafana frame/auth isn't active) and Nginx preserves security boundaries (`nginx.conf` does not expose `/admin/*` or `/metrics`).
@@ -104,12 +104,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ALRT-01 | Sanshrey | Phase 4 | Pending |
 | ALRT-02 | Sanshrey | Phase 4 | Pending |
 | DASH-01 | Sanshrey | Phase 4 | Pending |
-| FEUI-01 | Samyak | Phase 5 | Pending |
-| FEUI-02 | Samyak | Phase 5 | Pending |
-| FEUI-03 | Samyak | Phase 5 | Pending |
-| FEUI-04 | Samyak | Phase 5 | Pending |
-| FEUI-05 | Samyak | Phase 5 | Pending |
-| FEUI-06 | Samyak | Phase 6 | Pending |
+| FEUI-01 | Samyak | Phase 5 | Implemented (build verified; live browser check pending) |
+| FEUI-02 | Samyak | Phase 5 | Implemented (build verified; live API check pending) |
+| FEUI-03 | Samyak | Phase 5 | Implemented (build verified) |
+| FEUI-04 | Samyak | Phase 5 | Implemented (build verified) |
+| FEUI-05 | Samyak | Phase 5 | Implemented (build verified) |
+| FEUI-06 | Samyak | Phase 6 | Observability page & Grafana container prepared; live embed pending Sanshrey dashboards |
 | INTG-01 | Shared | Phase 6 | Pending |
 | MCPV-01 | Sanshrey | Phase 7 | Pending |
 | MCPV-02 | Shared | Phase 7 | Pending |
