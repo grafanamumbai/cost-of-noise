@@ -12,7 +12,7 @@ A seven-phase observability engineering roadmap that takes the starter-kit Kuber
 - [x] **Phase 4: Metric-First Trace Pipeline & Tail Sampling** — Add `spanmetrics` with exemplars before sampling, drop `/health` spans, sample routine 200s at 5–10%, retain 100% critical traces (completed 2026-12-19)
 - [x] **Phase 5: Incident-Safe Alerting** — Replace 4 noisy/duplicate rules with actionable symptom-based alerts (`5xx` burn, P95 latency degradation, silent settlement mismatches) (completed 2026-12-19)
 - [x] **Phase 6: Provisioned Grafana Dashboard** — Build and provision KuberPay executive + engineering dashboard (10 sections, brand palette + semantic incident colors) (completed 2026-12-19)
-- [ ] **Phase 7: `mcp-grafana` & Live Fault Replay Verification** — Configure `mcp-grafana` against `localhost:3000`, replay all fault modes, prove zero blind spots, finalize evidence & CI checks
+- [x] **Phase 7: `mcp-grafana` & Live Fault Replay Verification** — Configure `mcp-grafana` against `localhost:3000`, replay all fault modes, prove zero blind spots, finalize evidence & CI checks (completed 2026-12-19)
 
 ## Phase Details
 
@@ -113,4 +113,4 @@ A seven-phase observability engineering roadmap that takes the starter-kit Kuber
 | 4. Metric-First Trace Pipeline & Tail Sampling | 1/1 | Complete | 2026-12-19 |
 | 5. Incident-Safe Alerting | 1/1 | Complete | 2026-12-19 |
 | 6. Provisioned Grafana Dashboard | 1/1 | Complete | 2026-12-19 |
-| 7. `mcp-grafana` & Live Fault Replay Verification | 0/TBD | Not started | - |
+| 7. `mcp-grafana` & Live Fault Replay Verification | 1/1 | Complete | 2026-12-19 |

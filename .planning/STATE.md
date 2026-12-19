@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: executing
+status: complete
 progress:
   total_phases: 7
-  completed_phases: 6
-  total_plans: 6
-  completed_plans: 6
-  percent: 86
+  completed_phases: 7
+  total_plans: 7
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State
@@ -16,16 +16,16 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-19)
 
 **Core value:** Real, verified telemetry cost reductions without any blind spots during live fintech faults.
-**Current focus:** Phase 7 — `mcp-grafana` & Live Fault Replay Verification (final phase)
+**Current focus:** All 7 Phases Complete — Ready for Judging Demo
 
 ## Current Position
 
-Phase: 7 of 7 (`mcp-grafana` & Live Fault Replay Verification) — Phases 1–6 Complete
-Plan: 0 of TBD in current phase
-Status: Phase 6 dashboard provisioned (`46` panels, `43/43` queries OK), committed & pushed
-Last activity: 2026-12-19 — Phase 6 KuberPay dashboard auto-provisioned at `http://localhost:3000/d/kuberpay-cost-of-noise`
+Phase: 7 of 7 (`mcp-grafana` & Live Fault Replay Verification) — **ALL PHASES COMPLETE**
+Plan: 1 of 1 in Phase 7
+Status: Complete, verified, committed & pushed on `feature/sanshrey-observability`
+Last activity: 2026-12-19 — Official `mcp/grafana:latest` verified live (`5/5` calls OK), `pytest` `9/9`, frontend untouched
 
-Progress: [█████████░] 86%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -42,7 +42,7 @@ Progress: [█████████░] 86%
 | 4 | 1 | - | - |
 | 5 | 1 | - | - |
 | 6 | 1 | - | - |
-| 7 | 0 | - | - |
+| 7 | 1 | - | - |
 
 ## Accumulated Context
 
@@ -54,7 +54,7 @@ Full log in `.planning/PROJECT.md`. Recent decisions:
 - **Init**: Flagged counter-collision risk if using naive `labeldrop` in `prometheus.relabel`, plus `test_payment_flow.py` asserting `user_id`/`tx_id` on raw `/metrics`.
 - **Phase 1**: Stack verified healthy (10/10 containers, 0 restarts, volumes preserved, `pytest -q` 4 passed). Baseline saved to `.planning/evidence/baseline/`.
 - **Phase 2**: Source-level cleanup implemented (`services/common/telemetry.py`, `disable_created_metrics()`, strict allowlists) + Alloy `fintech_metrics_guard` (drops duplicate `exported_service`, drops any regressing high-cardinality *series* without blind counter `labeldrop`).
-- **Phase 6**: Auto-provisioned `kuberpay-observability.json` (`46` panels, 10 sections, brand palette `#88A5C3`/`#AACDDC`/`#F0E4D2`/`#D0C4B6`/`#FFFFFF` + semantic incident colors); `43/43` live queries OK (`0` errors). Evidence in `.planning/evidence/phase-6/`.
+- **Phase 7**: Official `mcp/grafana:latest` verified live (`65` tools, `5/5` calls OK); `docker compose config --quiet` & `pytest` (`9/9`) pass; frontend untouched. Evidence in `.planning/evidence/verification/`.
 - **AI Policy (2026-12-19)**: Approved OpenAI models: `gpt-6-luna` (primary reasoning), `text-embedding-3-small` (optional semantic search/retrieval), `text-embedding-ada-002` (available, unused). Env-var config only; zero API calls before AI integration phase.
 - **Git Policy (2026-12-19)**: Commit and push every successfully verified phase to `feature/sanshrey-observability`.
 
@@ -67,7 +67,7 @@ None yet.
 - **Phase 2 Note**: Live Prometheus `:9090` retains historical Phase 1 series (`15,289` head, `+2` in 5m) until 6h compaction; clean-start `:19090` verified true steady-state (`1,460`).
 - **Phase 5 Resolved**: Legacy `noisy-alerts.yaml` rules deleted cleanly; `Traffic Active Noise Ping` no longer exists.
 - **Phase 4 / Memory**: Alloy cgroup memory at `175.2 / 256 MiB` (68.4%) with `tail_sampling` active (`num_traces=500`, `decision_wait=5s`). Monitor during live judging.
-- **Phase 7**: `mcp-grafana` and `uvx` are not yet installed on host `PATH`.
+- **Phase 7 Resolved**: Official `mcp/grafana:latest` image pulled and verified live (`stdio` transport against `http://grafana:3000`). No secrets hardcoded or committed.
 
 ## Deferred Items
 
@@ -77,7 +77,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-19 14:35
-Stopped at: Phase 6 dashboard verified and pushed. Proceeding to Phase 7 (`mcp-grafana` setup & final live verification).
+Last session: 2026-12-19 14:36
+Stopped at: All 7 phases complete, verified, committed, and pushed to `origin/feature/sanshrey-observability`.
 Resume file: None
-Next step: Configure official `mcp-grafana` (env vars / Docker image fallback if binary missing) and execute final verification & CI checks.
+Next step: Ready for live hackathon judging demo (dashboard at `http://localhost:3000/d/kuberpay-cost-of-noise`, fault replay via `POST /admin/fault` or `--replay-faults`).

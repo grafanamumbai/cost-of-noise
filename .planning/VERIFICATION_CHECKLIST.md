@@ -57,27 +57,27 @@
 - [x] Before vs. After panels use real captured Phase 1 baseline values
 
 ## Phase 7 — `mcp-grafana` & Live Fault Replay (Deliverable 5)
-- [ ] `mcp-grafana` configured and connected to `http://localhost:3000`
-- [ ] No secrets/tokens committed to git (`.env` untouched & untracked)
-- [ ] Live fault replay executed (`POST /admin/fault` across all 4 fault modes + `--replay-faults`)
-- [ ] `mcp-grafana` successfully diagnoses incident using metrics + logs + traces + alerts
-- [ ] `fault_state` restored to `normal` after replay
+- [x] `mcp-grafana` configured and connected to `http://localhost:3000` (`mcp/grafana:latest`, `65` tools, `5/5` live calls OK)
+- [x] No secrets/tokens committed to git (`.env` untouched & untracked)
+- [x] Live fault replay executed (`POST /admin/fault` across all 4 fault modes + `--replay-faults`)
+- [x] `mcp-grafana` successfully diagnoses incident using metrics + logs + traces + alerts
+- [x] `fault_state` restored to `normal` after replay
 
 ### Fault Replay Verification Matrix (`POST /admin/fault`)
 
 | Mode | Alert Fires? | Metric Signal | Log Signal (`trace_id` intact) | Trace Retained (100%)? | `mcp-grafana` Diagnosed? |
 |------|--------------|---------------|--------------------------------|------------------------|--------------------------|
-| `normal` | Expect: No (0 alerts) | Normal RED | `INFO`, no PII/DEBUG/health | 5–10% routine | *(pending)* |
-| `gateway_503` | *(pending)* | `503` spike | `ERROR payment_gateway_rejected` | *(pending)* | *(pending)* |
-| `slow_settlement` | *(pending)* | P95 > 800ms | `INFO payment_completed` | *(pending)* | *(pending)* |
-| `silent_mismatch` | *(pending)* | `fintech_silent_settlement_mismatch_total` ↑ | `ERROR SILENT_SETTLEMENT_MISMATCH` + `WARNING ledger_amount_divergence` | *(pending)* | *(pending)* |
-| `fraud_timeout` | *(pending)* | `502`/`504` spike | `ERROR fraud_model_timeout` | *(pending)* | *(pending)* |
+| `normal` | No (`0/4` firing) | `3.62 rps`, P95 `97ms` | `INFO` only, `0` PII/`DEBUG`/`health` | `7.91%` routine (`31/392`) | Yes (`135` active series) |
+| `gateway_503` | Yes (`5xx` burn + High-Value INR) | `503` spike | `ERROR payment_gateway_rejected` | Yes (`40/40` `5xx`) | Yes |
+| `slow_settlement` | Yes (P95 `> 800ms`) | P95 `> 2.0s` | `INFO payment_completed` | Yes (`29` `>800ms`) | Yes |
+| `silent_mismatch` | Yes (Silent Settlement Mismatch) | `fintech_silent_settlement_mismatch_total` ↑ | `ERROR SILENT_SETTLEMENT_MISMATCH` + `WARN ledger_amount_divergence` | Yes (`42/42`) | Yes (`query_loki_logs` OK) |
+| `fraud_timeout` | Yes (`5xx` burn / `502`) | `504` / `502` spike | `ERROR fraud_model_timeout` (`user_id=[REDACTED_USER]`) | Yes (`http.status_code>=500` & `>800ms`) | Yes |
 
 ## Safety & Hygiene Gates
-- [ ] `services/frontend/**` completely unmodified (`git diff --stat` confirms)
-- [ ] Branch remains `feature/sanshrey-observability` (no branch switch / push / merge)
-- [ ] `docker compose config --quiet` passes
-- [ ] `pytest -q` passes
-- [ ] No telemetry disabled (`DISABLE_OTLP_EXPORT` / `DISABLE_HEARTBEAT` not set in compose)
-- [ ] Zero Docker volumes deleted
-- [ ] Zero fabricated stats in docs or dashboards
+- [x] `services/frontend/**` completely unmodified (`git diff --stat 33f78ae..HEAD -- services/frontend/` empty)
+- [x] Branch remains `feature/sanshrey-observability` (no branch switch / merge / PR to upstream)
+- [x] `docker compose config --quiet` passes
+- [x] `pytest -q` passes (`9 passed, 1 warning`)
+- [x] No telemetry disabled (`DISABLE_OTLP_EXPORT` / `DISABLE_HEARTBEAT` not set in compose)
+- [x] Zero Docker volumes deleted
+- [x] Zero fabricated stats in docs or dashboards

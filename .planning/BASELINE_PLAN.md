@@ -107,16 +107,16 @@ Also verify Tempo `/api/search` endpoint count for:
 
 | Metric | Query / Source | Before (Baseline) | After (Optimized) | Delta / % Change | Timestamp |
 |--------|----------------|-------------------|-------------------|------------------|-----------|
-| Active TSDB Series | `prometheus_tsdb_head_series` | `6,146` → **`9,176`** (+3,030 / 317s) | *TBD* | *TBD* | `2026-12-19T08:13:49Z` |
-| Sample Ingestion Rate (samples/s) | `rate(prometheus_tsdb_head_samples_appended_total[5m])` | **`731.25`** (delta avg: `711.45`) | *TBD* | *TBD* | `2026-12-19T08:13:49Z` |
-| `fintech_http_requests_total` Series | `count(fintech_http_requests_total)` | **`2,878`** | *TBD* | *TBD* | `2026-12-19T08:13:49Z` |
-| `fintech_payment_volume_inr_total` Series | `count(fintech_payment_volume_inr_total)` | **`953`** | *TBD* | *TBD* | `2026-12-19T08:13:49Z` |
-| Loki Bytes/sec | `sum(bytes_rate({service_name=~".+"}[5m]))` | **`9,742.12`** B/s | *TBD* | *TBD* | `2026-12-19T08:13:49Z` |
-| Loki Bytes (5m window) | `sum(bytes_over_time({service_name=~".+"}[5m]))` | **`2,922,635`** B | *TBD* | *TBD* | `2026-12-19T08:13:49Z` |
-| Loki Lines/sec | `sum(rate({service_name=~".+"}[5m]))` | **`14.86`** lines/s | *TBD* | *TBD* | `2026-12-19T08:13:49Z` |
-| Raw Email PII Hits (5m) | LogQL regex audit | **`362`** | *TBD* (target: `0`) | *TBD* | `2026-12-19T08:13:49Z` |
-| Raw `card_last4` Hits (5m) | LogQL regex audit | **`362`** | *TBD* (target: `0`) | *TBD* | `2026-12-19T08:13:49Z` |
-| Tempo Spans/sec Exported | `rate(otelcol_exporter_sent_spans_total[5m])` | **`32.59`** (delta avg: `32.37`) | *TBD* | *TBD* | `2026-12-19T08:13:49Z` |
-| Noisy Alerts Firing (Normal Mode) | Grafana Alerting API | **`3`** firing / `4` rules | *TBD* (target: `0`) | *TBD* | `2026-12-19T08:13:49Z` |
-| Critical Fault Traces Retained (%) | Fault replay audit | Baseline: 28/28 `503`, 44/44 mismatch, 13/14 `fraud_timeout` | *TBD* (target: `100%`) | *TBD* | `2026-12-19T08:15:40Z` |
-| Alloy Memory (MiB cgroup / RSS) | `docker stats` / `process_resident_memory_bytes` | **`168.2`** MiB cgroup (`305.28` MiB RSS) | *TBD* (<`256 MiB`) | *TBD* | `2026-12-19T08:13:49Z` |
+| Active TSDB Series | `prometheus_tsdb_head_series` | `6,146` → **`9,176`** (+3,030 / 317s) | **`1,460`** clean (`+2`/5m live) | **`-84.09%`** head / **`-97.95%`** growth | `2026-12-19T08:29:58Z` |
+| Sample Ingestion Rate (samples/s) | `sum(rate(prometheus_tsdb_head_samples_appended_total[5m]))` | **`731.25`** (delta avg: `711.45`) | **`101.75`** clean / **`116.95`** live | **`-86.09%`** clean / **`-84.01%`** live | `2026-12-19T08:29:58Z` |
+| `fintech_http_requests_total` Series | `count(fintech_http_requests_total)` | **`2,878`** | **`17`** | **`-99.41%`** | `2026-12-19T08:29:58Z` |
+| `fintech_payment_volume_inr_total` Series | `count(fintech_payment_volume_inr_total)` | **`953`** | **`12`** | **`-98.74%`** | `2026-12-19T08:29:58Z` |
+| Loki Bytes/sec | `sum(bytes_rate({service_name=~".+"}[5m]))` | **`9,742.12`** B/s | **`2,305.00`** B/s | **`-76.34%`** | `2026-12-19T08:48:06Z` |
+| Loki Bytes (5m window) | `sum(bytes_over_time({service_name=~".+"}[5m]))` | **`2,922,635`** B | **`691,499`** B | **`-76.34%`** | `2026-12-19T08:48:06Z` |
+| Loki Lines/sec | `sum(rate({service_name=~".+"}[5m]))` | **`14.86`** lines/s | **`3.58`** lines/s | **`-75.91%`** | `2026-12-19T08:48:06Z` |
+| Raw Email PII Hits (5m) | LogQL regex audit | **`362`** | **`0`** | **`-100.00%`** | `2026-12-19T08:48:06Z` |
+| Raw `card_last4` Hits (5m) | LogQL regex audit | **`362`** | **`0`** | **`-100.00%`** | `2026-12-19T08:48:06Z` |
+| Tempo Spans/sec Exported | `rate(otelcol_exporter_sent_spans_total[5m])` | **`32.59`** (delta avg: `32.37`) | **`3.00`** spans/s | **`-90.74%`** | `2026-12-19T08:56:24Z` |
+| Noisy Alerts Firing (Normal Mode) | Grafana Alerting API | **`3`** firing / `4` rules | **`0`** firing / `4` actionable rules | **`-100.00%`** | `2026-12-19T08:59:50Z` |
+| Critical Fault Traces Retained (%) | Fault replay audit | Baseline: 28/28 `503`, 44/44 mismatch, 13/14 `fraud_timeout` | **`42/42` mismatch, `40/40` `5xx`, `32/32` high-value** | **`100.00%`** | `2026-12-19T08:57:30Z` |
+| Alloy Memory (MiB cgroup / RSS) | `docker stats` / `process_resident_memory_bytes` | **`168.2`** MiB cgroup (`305.28` MiB RSS) | **`175.2`** MiB cgroup | Within `256 MiB` | `2026-12-19T08:56:24Z` |

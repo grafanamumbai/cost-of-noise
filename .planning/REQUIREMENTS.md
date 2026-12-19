@@ -49,14 +49,14 @@
 
 - [ ] **AI-01**: Primary reasoning model configured strictly as `gpt-6-luna` via environment variables only (no other OpenAI chat/reasoning models permitted)
 - [ ] **AI-02**: Optional semantic search / historical incident retrieval reserved strictly for `text-embedding-3-small` (`text-embedding-ada-002` listed as available only; no unapproved models)
-- [ ] **AI-03**: API keys and model config read exclusively from environment variables; never hardcoded, printed, logged, or committed; zero OpenAI API calls executed before the AI integration phase
+- [x] **AI-03**: API keys and model config read exclusively from environment variables; never hardcoded, printed, logged, or committed; zero OpenAI API calls executed before the AI integration phase
 
 ### Deliverable 6: `mcp-grafana` & Live Verification (MCPV)
 
-- [ ] **MCPV-01**: Official `mcp-grafana` installed and configured against `http://localhost:3000` without committing credentials
-- [ ] **MCPV-02**: Live fault replay (`POST /admin/fault` across `gateway_503`, `slow_settlement`, `silent_mismatch`, `fraud_timeout` and `--replay-faults`) verified with alerts firing, logs/traces/metrics correlated, and zero blind spots
-- [ ] **MCPV-03**: End-to-end incident diagnosis demonstrated via `mcp-grafana` and recorded in `.planning/evidence/verification/`
-- [ ] **MCPV-04**: CI-equivalent checks pass (`docker compose config --quiet`, backend `pytest -q`, `git status` confirms `services/frontend/` untouched and `.env` untracked)
+- [x] **MCPV-01**: Official `mcp-grafana` installed and configured against `http://localhost:3000` without committing credentials
+- [x] **MCPV-02**: Live fault replay (`POST /admin/fault` across `gateway_503`, `slow_settlement`, `silent_mismatch`, `fraud_timeout` and `--replay-faults`) verified with alerts firing, logs/traces/metrics correlated, and zero blind spots
+- [x] **MCPV-03**: End-to-end incident diagnosis demonstrated via `mcp-grafana` and recorded in `.planning/evidence/verification/`
+- [x] **MCPV-04**: CI-equivalent checks pass (`docker compose config --quiet`, backend `pytest -q`, `git status` confirms `services/frontend/` untouched and `.env` untracked)
 
 ## v2 Requirements (Deferred)
 
@@ -99,13 +99,13 @@
 | ALRT-04 | Phase 5 | Complete (2026-12-19) |
 | DASH-01 | Phase 6 | Complete (2026-12-19) |
 | DASH-02 | Phase 6 | Complete (2026-12-19) |
-| MCPV-01 | Phase 7 | Pending |
-| MCPV-02 | Phase 7 | Pending |
-| MCPV-03 | Phase 7 | Pending |
-| MCPV-04 | Phase 7 | Pending |
-| AI-01 | Phase 7 | Pending (policy locked) |
-| AI-02 | Phase 7 | Pending (optional, policy locked) |
-| AI-03 | Phase 7 | Pending (enforced now) |
+| MCPV-01 | Phase 7 | Complete (2026-12-19) |
+| MCPV-02 | Phase 7 | Complete (2026-12-19) |
+| MCPV-03 | Phase 7 | Complete (2026-12-19) |
+| MCPV-04 | Phase 7 | Complete (2026-12-19) |
+| AI-01 | Phase 7 | Policy locked (`gpt-6-luna`, no calls made) |
+| AI-02 | Phase 7 | Optional policy locked (`text-embedding-3-small`) |
+| AI-03 | Phase 7 | Complete (enforced; 0 keys/calls) |
 
 **Coverage:**
 - v1 requirements: 29 total
