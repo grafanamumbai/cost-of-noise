@@ -101,11 +101,56 @@ otelcol.exporter.otlp "tempo" {
 }
 
 otelcol.exporter.loki "default" {
-  forward_to = [loki.process.passthrough.receiver]
+  forward_to = [loki.process.fintech_log_guard.receiver]
 }
 
-loki.process "passthrough" {
-  // Add stage.drop / stage.replace rules here to cut noisy DEBUG logs and redact PII.
+loki.process "fintech_log_guard" {
+  // Phase 3: Filter noisy DEBUG heartbeats, /health probes, and verbose DEBUG payload logs.
+  // WARN, ERROR, INFO business audit logs, and SILENT_SETTLEMENT_MISMATCH are preserved 100%.
+  stage.drop {
+    expression          = "heartbeat_ok"
+    drop_counter_reason = "debug_heartbeat"
+  }
+
+  stage.drop {
+    expression          = "health_probe"
+    drop_counter_reason = "health_probe"
+  }
+
+  stage.drop {
+    source              = "level"
+    expression          = "^DEBUG$"
+    drop_counter_reason = "debug_level_noise"
+  }
+
+  // Fallback check on JSON severity field in case level label differs.
+  stage.drop {
+    expression          = "\"severity\":\"DEBUG\""
+    drop_counter_reason = "debug_severity_json"
+  }
+
+  // Phase 3: Redact PII before Loki storage (runs on all retained INFO/WARN/ERROR logs).
+  // Does NOT alter traceid, spanid, trace_id, tx_id, or audit message text.
+  stage.replace {
+    expression = "email=([^\\s\"\\\\]+)"
+    replace    = "[REDACTED_EMAIL]"
+  }
+
+  stage.replace {
+    expression = "([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})"
+    replace    = "[REDACTED_EMAIL]"
+  }
+
+  stage.replace {
+    expression = "card_last4=([0-9]{4})"
+    replace    = "[REDACTED_CARD]"
+  }
+
+  stage.replace {
+    expression = "user_id=([^\\s\"\\\\]+)"
+    replace    = "[REDACTED_USER]"
+  }
+
   forward_to = [loki.write.default.receiver]
 }
 

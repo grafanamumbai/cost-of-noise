@@ -8,7 +8,7 @@ A seven-phase observability engineering roadmap that takes the starter-kit Kuber
 
 - [x] **Phase 1: Environment Recovery & Baseline Capture** — Bring up Docker stack, verify health, capture reproducible pre-optimization metrics/logs/traces/alerts baseline (completed 2026-12-19)
 - [x] **Phase 2: Metrics Optimization & Cardinality Control** — Eliminate unbounded labels safely without counter collisions or lost aggregation; measure series & sample savings (completed 2026-12-19)
-- [ ] **Phase 3: Log Optimization & PII Protection** — Drop DEBUG heartbeats and `/health` probes, redact emails and card metadata, preserve audit logs & `trace_id`; measure byte savings
+- [x] **Phase 3: Log Optimization & PII Protection** — Drop DEBUG heartbeats and `/health` probes, redact emails and card metadata, preserve audit logs & `trace_id`; measure byte savings (completed 2026-12-19)
 - [ ] **Phase 4: Metric-First Trace Pipeline & Tail Sampling** — Add `spanmetrics` with exemplars before sampling, drop `/health` spans, sample routine 200s at 5–10%, retain 100% critical traces
 - [ ] **Phase 5: Incident-Safe Alerting** — Replace 4 noisy/duplicate rules with actionable symptom-based alerts (`5xx` burn, P95 latency degradation, silent settlement mismatches)
 - [ ] **Phase 6: Provisioned Grafana Dashboard** — Build and provision KuberPay executive + engineering dashboard (10 sections, brand palette + semantic incident colors)
@@ -109,7 +109,7 @@ A seven-phase observability engineering roadmap that takes the starter-kit Kuber
 |-------|----------------|--------|-----------|
 | 1. Environment Recovery & Baseline Capture | 1/1 | Complete | 2026-12-19 |
 | 2. Metrics Optimization & Cardinality Control | 1/1 | Complete | 2026-12-19 |
-| 3. Log Optimization & PII Protection | 0/TBD | Not started | - |
+| 3. Log Optimization & PII Protection | 1/1 | Complete | 2026-12-19 |
 | 4. Metric-First Trace Pipeline & Tail Sampling | 0/TBD | Not started | - |
 | 5. Incident-Safe Alerting | 0/TBD | Not started | - |
 | 6. Provisioned Grafana Dashboard | 0/TBD | Not started | - |

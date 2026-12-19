@@ -22,13 +22,13 @@
 - [x] Before vs. After active series & sample rate saved to `.planning/evidence/phase-2/`
 
 ## Phase 3 — Log Optimization & PII Protection (Deliverable 2)
-- [ ] `DEBUG heartbeat_ok` count in Loki = `0` over 5m window
-- [ ] `/health` (`health_probe`) log count in Loki = `0` over 5m window
-- [ ] Raw email regex in Loki = `0` hits over 5m window
-- [ ] Raw `card_last4=[0-9]{4}` regex in Loki = `0` hits over 5m window
-- [ ] `WARN`, `ERROR`, and `SILENT_SETTLEMENT_MISMATCH` logs searchable in Loki
-- [ ] `trace_id` preserved in audit logs and links cleanly to Tempo (`derivedFields`)
-- [ ] Before vs. After Loki bytes/sec & lines/sec saved
+- [x] `DEBUG heartbeat_ok` count in Loki = `0` over 5m window (Alloy dropped `486`)
+- [x] `/health` (`health_probe`) log count in Loki = `0` over 5m window (Alloy dropped `1,188`)
+- [x] Raw email regex in Loki = `0` hits over 5m window (bare emails also `0`)
+- [x] Raw `card_last4=[0-9]{4}` regex in Loki = `0` hits over 5m window
+- [x] `WARN`, `ERROR`, and `SILENT_SETTLEMENT_MISMATCH` logs searchable in Loki (`3` warn mode, `8` `503`, `10` mismatch, `10` divergence, `4` fraud timeout with `user_id=[REDACTED_USER]`)
+- [x] `trace_id` preserved in audit logs and links cleanly to Tempo (`HTTP 200` on both normal `payment_completed` and `SILENT_SETTLEMENT_MISMATCH`)
+- [x] Before vs. After Loki bytes/sec & lines/sec saved (`-76.34%` bytes, `-75.91%` lines in `.planning/evidence/phase-3/`)
 
 ## Phase 4 — Trace Optimization (Deliverable 3)
 - [ ] `spanmetrics` RED metrics appear in Prometheus with `trace_id` exemplars

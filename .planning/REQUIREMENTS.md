@@ -20,10 +20,10 @@
 
 ### Deliverable 2: Log Optimization & PII Masking (LOGS)
 
-- [ ] **LOGS-01**: `loki.process` stages filter repetitive `DEBUG` heartbeats (`heartbeat_ok`) and `/health` probe logs (`health_probe`) before Loki storage
-- [ ] **LOGS-02**: Customer emails (`email=...`) and card metadata (`card_last4=...`) masked/redacted before Loki storage (verified zero raw PII via LogQL query)
-- [ ] **LOGS-03**: All `WARN`, `ERROR`, and `SILENT_SETTLEMENT_MISMATCH` audit logs remain 100% searchable with valid `trace_id` correlation linking to Tempo
-- [ ] **LOGS-04**: Measured Before vs. After Loki ingested bytes (`sum(bytes_rate(...))` / `bytes_over_time(...)`) and lines/sec documented
+- [x] **LOGS-01**: `loki.process` stages filter repetitive `DEBUG` heartbeats (`heartbeat_ok`) and `/health` probe logs (`health_probe`) before Loki storage
+- [x] **LOGS-02**: Customer emails (`email=...`) and card metadata (`card_last4=...`) masked/redacted before Loki storage (verified zero raw PII via LogQL query)
+- [x] **LOGS-03**: All `WARN`, `ERROR`, and `SILENT_SETTLEMENT_MISMATCH` audit logs remain 100% searchable with valid `trace_id` correlation linking to Tempo
+- [x] **LOGS-04**: Measured Before vs. After Loki ingested bytes (`sum(bytes_rate(...))` / `bytes_over_time(...)`) and lines/sec documented
 
 ### Deliverable 3: Trace Optimization (TRAC)
 
@@ -84,10 +84,10 @@
 | METR-02 | Phase 2 | Complete (2026-12-19) |
 | METR-03 | Phase 2 | Complete (2026-12-19) |
 | METR-04 | Phase 2 | Complete (2026-12-19) |
-| LOGS-01 | Phase 3 | Pending |
-| LOGS-02 | Phase 3 | Pending |
-| LOGS-03 | Phase 3 | Pending |
-| LOGS-04 | Phase 3 | Pending |
+| LOGS-01 | Phase 3 | Complete (2026-12-19) |
+| LOGS-02 | Phase 3 | Complete (2026-12-19) |
+| LOGS-03 | Phase 3 | Complete (2026-12-19) |
+| LOGS-04 | Phase 3 | Complete (2026-12-19) |
 | TRAC-01 | Phase 4 | Pending |
 | TRAC-02 | Phase 4 | Pending |
 | TRAC-03 | Phase 4 | Pending |
