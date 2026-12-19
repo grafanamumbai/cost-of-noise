@@ -35,10 +35,10 @@
 
 ### Deliverable 4: Alerting (ALRT)
 
-- [ ] **ALRT-01**: All 4 noisy/duplicate/flapping legacy rules in `telemetry/grafana/provisioning/alerting/noisy-alerts.yaml` audited and removed or replaced
-- [ ] **ALRT-02**: Actionable alert detects high-value / payment `5xx` failure burn (`gateway_503`, `fraud_timeout` -> `502`)
-- [ ] **ALRT-03**: Actionable alert detects P95 latency degradation (`slow_settlement`, >800ms sustained)
-- [ ] **ALRT-04**: Actionable alert detects HTTP `200` silent settlement mismatches via `fintech_silent_settlement_mismatch_total`
+- [x] **ALRT-01**: All 4 noisy/duplicate/flapping legacy rules in `telemetry/grafana/provisioning/alerting/noisy-alerts.yaml` audited and removed or replaced
+- [x] **ALRT-02**: Actionable alert detects high-value / payment `5xx` failure burn (`gateway_503`, `fraud_timeout` -> `502`)
+- [x] **ALRT-03**: Actionable alert detects P95 latency degradation (`slow_settlement`, >800ms sustained)
+- [x] **ALRT-04**: Actionable alert detects HTTP `200` silent settlement mismatches via `fintech_silent_settlement_mismatch_total`
 
 ### Deliverable 5: Grafana Dashboard (DASH)
 
@@ -93,10 +93,10 @@
 | TRAC-03 | Phase 4 | Complete (2026-12-19) |
 | TRAC-04 | Phase 4 | Complete (2026-12-19) |
 | TRAC-05 | Phase 4 | Complete (2026-12-19) |
-| ALRT-01 | Phase 5 | Pending |
-| ALRT-02 | Phase 5 | Pending |
-| ALRT-03 | Phase 5 | Pending |
-| ALRT-04 | Phase 5 | Pending |
+| ALRT-01 | Phase 5 | Complete (2026-12-19) |
+| ALRT-02 | Phase 5 | Complete (2026-12-19) |
+| ALRT-03 | Phase 5 | Complete (2026-12-19) |
+| ALRT-04 | Phase 5 | Complete (2026-12-19) |
 | DASH-01 | Phase 6 | Pending |
 | DASH-02 | Phase 6 | Pending |
 | MCPV-01 | Phase 7 | Pending |

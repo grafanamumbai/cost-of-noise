@@ -42,12 +42,12 @@
 - [x] Before vs. After spans/sec saved (`-90.74%` spans/s, `-96.61%` traces in `.planning/evidence/phase-4/`)
 
 ## Phase 5 — Alerting (Deliverable 4)
-- [ ] Legacy noisy/duplicate rules in `noisy-alerts.yaml` removed/replaced
-- [ ] `0` alerts firing during sustained `normal` traffic (5m+)
-- [ ] `gateway_503` triggers payment `5xx` burn alert
-- [ ] `fraud_timeout` triggers payment `5xx` / timeout alert
-- [ ] `slow_settlement` triggers P95 latency degradation alert (`>800ms`)
-- [ ] `silent_mismatch` triggers HTTP `200` silent settlement mismatch alert
+- [x] Legacy noisy/duplicate rules in `noisy-alerts.yaml` removed/replaced (`deleteRules`)
+- [x] `0` alerts firing during sustained `normal` traffic (`0/4`)
+- [x] `gateway_503` triggers payment `5xx` burn + high-value INR failure alerts
+- [x] `fraud_timeout` triggers payment `5xx` / timeout alert
+- [x] `slow_settlement` triggers P95 latency degradation alert (`>800ms`)
+- [x] `silent_mismatch` triggers HTTP `200` silent settlement mismatch alert
 
 ## Phase 6 — Dashboard (Dashboard Deliverable)
 - [ ] Dashboard auto-provisioned from `telemetry/grafana/provisioning/dashboards/`
